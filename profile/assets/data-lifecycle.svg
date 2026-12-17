@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="350" viewBox="0 0 960 350" font-family="Arial, DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="960" height="350" rx="10" fill="#082339"/>
+<rect x="21" y="21" width="204" height="128" rx="10" fill="#12364f"/>
+<text x="123" y="59" font-size="18" fill="#66dfc9" text-anchor="middle" font-weight="600">01</text>
+<text x="123" y="92" font-size="20" fill="#f5fbff" text-anchor="middle" font-weight="600">Data</text>
+<text x="123" y="120" font-size="20" fill="#f5fbff" text-anchor="middle" font-weight="600">Acquisition</text>
+<path d="M231 85h22m-7 -7 7 7 -7 7" fill="none" stroke="#66dfc9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="259" y="21" width="204" height="128" rx="10" fill="#12364f"/>
+<text x="361" y="59" font-size="18" fill="#66dfc9" text-anchor="middle" font-weight="600">02</text>
+<text x="361" y="92" font-size="20" fill="#f5fbff" text-anchor="middle" font-weight="600">Format</text>
+<text x="361" y="120" font-size="20" fill="#f5fbff" text-anchor="middle" font-weight="600">Conversion</text>
+<path d="M469 85h22m-7 -7 7 7 -7 7" fill="none" stroke="#66dfc9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="497" y="21" width="204" height="128" rx="10" fill="#12364f"/>
+<text x="599" y="59" font-size="18" fill="#66dfc9" text-anchor="middle" font-weight="600">03</text>
+<text x="599" y="92" font-size="20" fill="#f5fbff" text-anchor="middle" font-weight="600">Compression</text>
+<text x="599" y="120" font-size="20" fill="#f5fbff" text-anchor="middle" font-weight="600">&amp; Storage</text>
+<path d="M707 85h22m-7 -7 7 7 -7 7" fill="none" stroke="#66dfc9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="735" y="21" width="204" height="128" rx="10" fill="#12364f"/>
+<text x="837" y="59" font-size="18" fill="#66dfc9" text-anchor="middle" font-weight="600">04</text>
+<text x="837" y="92" font-size="20" fill="#f5fbff" text-anchor="middle" font-weight="600">Data</text>
+<text x="837" y="120" font-size="20" fill="#f5fbff" text-anchor="middle" font-weight="600">Management</text>
+<rect x="735" y="201" width="204" height="128" rx="10" fill="#12364f"/>
+<text x="837" y="239" font-size="18" fill="#66dfc9" text-anchor="middle" font-weight="600">05</text>
+<text x="837" y="272" font-size="20" fill="#f5fbff" text-anchor="middle" font-weight="600">Annotation &amp;</text>
+<text x="837" y="300" font-size="20" fill="#f5fbff" text-anchor="middle" font-weight="600">Quality Control</text>
+<path d="M729 265h-22m7 -7 -7 7 7 7" fill="none" stroke="#66dfc9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="497" y="201" width="204" height="128" rx="10" fill="#12364f"/>
+<text x="599" y="239" font-size="18" fill="#66dfc9" text-anchor="middle" font-weight="600">06</text>
+<text x="599" y="272" font-size="20" fill="#f5fbff" text-anchor="middle" font-weight="600">Dataset</text>
+<text x="599" y="300" font-size="20" fill="#f5fbff" text-anchor="middle" font-weight="600">Construction</text>
+<path d="M491 265h-22m7 -7 -7 7 7 7" fill="none" stroke="#66dfc9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="259" y="201" width="204" height="128" rx="10" fill="#12364f"/>
+<text x="361" y="239" font-size="18" fill="#66dfc9" text-anchor="middle" font-weight="600">07</text>
+<text x="361" y="272" font-size="20" fill="#f5fbff" text-anchor="middle" font-weight="600">Query &amp;</text>
+<text x="361" y="300" font-size="20" fill="#f5fbff" text-anchor="middle" font-weight="600">Analysis</text>
+<path d="M253 265h-22m7 -7 -7 7 7 7" fill="none" stroke="#66dfc9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="21" y="201" width="204" height="128" rx="10" fill="#12364f"/>
+<text x="123" y="239" font-size="18" fill="#66dfc9" text-anchor="middle" font-weight="600">08</text>
+<text x="123" y="272" font-size="20" fill="#f5fbff" text-anchor="middle" font-weight="600">AI Training</text>
+<text x="123" y="300" font-size="20" fill="#bed2e1" text-anchor="middle" font-weight="600">External pipeline</text>
+<path d="M837 156v38m-7 -7 7 7 7 -7" fill="none" stroke="#66dfc9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

@@ -1,24 +1,74 @@
 <div align="center">
 
-# EEGDB
+<img width="100%" src="assets/banner.svg" alt="EEGDB — Neurophysiological Data Infrastructure for Research and AI. From raw neural signals to reproducible AI-ready datasets.">
 
-### A Neurophysiological Data Platform for Research and AI
-
-**Store · Organize · Annotate · Query · Analyze · Simulate**
-
-From raw neural signals to reproducible AI-ready datasets.
-
-[Website](https://eegdb.net) · [Quick start](https://github.com/EEG-DB/eeg-db#快速开始) · [Documentation](https://github.com/EEG-DB/.github/blob/main/README.md) · [Benchmarks](https://github.com/EEG-DB/.github/blob/main/benchmarks/README.md) · [Roadmap](https://github.com/EEG-DB/.github/blob/main/docs/roadmap.md)
+[Website](https://eegdb.net) · [Quick Start](https://github.com/EEG-DB/eeg-db#快速开始) · [Documentation](https://github.com/EEG-DB/.github/blob/main/README.md) · [Benchmarks](https://github.com/EEG-DB/.github/blob/main/benchmarks/README.md) · [Roadmap](https://github.com/EEG-DB/.github/blob/main/docs/roadmap.md)
 
 </div>
 
-## From recordings to research datasets
+<img width="100%" src="assets/highlights.svg" alt="Smallest achieved 3.01× lossless compression. Fast imported at 260.88 MB/s and read at 411.29 MB/s across 78 public EDF recordings.">
 
-EEGDB helps researchers organize EEG, MEG and other neurophysiological recordings, review annotations and build versioned datasets. Applications can query selected channels and time ranges across recordings without loading every file into memory.
+**Embedded storage benchmark** · 10-second storage windows, OS cache enabled. **Smallest** achieved 3.01× compression. **Fast** reached 260.88 MB/s on import and 411.29 MB/s on full reads. [Compare all three profiles](#storage--query-performance).
 
-Consider a sleep study with several nights per participant. A research team can keep each participant’s nights in the same data partition, freeze the signals with a specific set of sleep scores, then retrieve the same 30-second windows for successive experiments.
+## Neural Data Lifecycle
 
-## Platform capabilities
+EEGDB helps teams manage EEG, MEG and other neurophysiological recordings, publish reviewed labels and retrieve selected channels and time ranges for analysis.
+
+<img width="100%" src="assets/data-lifecycle.svg" alt="Acquisition → Format conversion → Compression and storage → Data management → Annotation and quality control → Dataset construction → Query and analysis → External AI training">
+
+## Project Ecosystem
+
+### Core infrastructure
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="assets/icons/server.svg" width="28" alt=""><br><a href="https://github.com/EEG-DB/eeg-db"><strong>eeg-db</strong></a><br>Neurophysiological database server with HTTP and TCP access.</td>
+<td width="50%" valign="top"><img src="assets/icons/storage.svg" width="28" alt=""><br><a href="https://github.com/EEG-DB/eegdb-storage"><strong>eegdb-storage</strong></a><br>Embedded storage engine for Go, C, Python and C# (.NET).</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="assets/icons/codec.svg" width="28" alt=""><br><a href="https://github.com/EEG-DB/eegdb-codec"><strong>eegdb-codec</strong></a><br>Adaptive compression and decoding for signals and events.</td>
+<td width="50%" valign="top"><img src="assets/icons/client.svg" width="28" alt=""><br><a href="https://github.com/EEG-DB/eegdb_client_py"><strong>eegdb_client_py</strong></a><br>Python SDK, desktop application, CLI and notebook tools.</td>
+</tr>
+</table>
+
+### Supporting tools
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="assets/icons/sim.svg" width="28" alt=""><br><a href="https://github.com/EEG-DB/eeg-simulator"><strong>eeg-simulator</strong></a><br>Physiology-based EEG simulation and visualization.</td>
+<td width="50%" valign="top"><img src="assets/icons/convert.svg" width="28" alt=""><br><a href="https://github.com/EEG-DB/eeg_convert"><strong>eeg_convert</strong></a><br>Format conversion for EDF, BDF and CDT recordings.</td>
+</tr>
+</table>
+
+## System Architecture
+
+Use the server for shared studies or [embed the storage engine](https://github.com/EEG-DB/eegdb-storage#快速使用) directly in a local application.
+
+<img width="100%" src="assets/architecture.svg" alt="Clients reach EEGDB Server via HTTP or TCP. Local applications use the embedded API. Both paths use the storage engine, SQLite metadata, EEGDB Codec and indexed EDB segments.">
+
+[Explore storage, query execution and compression →](https://github.com/EEG-DB/.github/blob/main/docs/architecture.md)
+
+## Storage & Query Performance
+
+The December 16, 2026 embedded benchmark imported 78 public EDF recordings (1,014.02 MB) and read every channel after reopening the database. Digital samples were verified after timing.
+
+| Compression profile | Import (MB/s) | Full read (MB/s) | EDB size (MB) | Compression ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Fast | 260.88 | 411.29 | 513.92 | 1.97× |
+| Balanced | 75.97 | 202.14 | 349.24 | 2.90× |
+| Smallest | 33.99 | 114.20 | 336.88 | 3.01× |
+
+<img width="100%" src="assets/performance.svg" alt="File size, lossless ratio, import and full-read rates by profile. Values appear in the table above.">
+
+Throughput divides total source bytes by the sum of per-file median times across three runs. The OS cache remained enabled. File sizes compare the source EDF files with the resulting EDB segments.
+
+[Download the 78 recordings and reproduce the test](https://github.com/EEG-DB/.github/blob/main/benchmarks/storage.md) · [Compression results](https://github.com/EEG-DB/.github/blob/main/benchmarks/compression.md) · [Server test plan](https://github.com/EEG-DB/.github/blob/main/benchmarks/database.md)
+
+**Planned query benchmarks** · Time-range query latency, channel-selective query latency, random window reads, batch window queries and concurrent queries require separate measurements.
+
+## Research & AI Integration
+
+In a sleep study, keep all nights from each participant in one partition. Freeze the recordings with their published sleep scores, then reuse the snapshot ID to retrieve the same 30-second windows across experiments.
 
 | Research task | How EEGDB supports it |
 | --- | --- |
@@ -31,79 +81,36 @@ Consider a sleep study with several nights per participant. A research team can 
 
 [Follow a study from import to publication →](https://github.com/EEG-DB/.github/blob/main/docs/platform.md)
 
-## AI and machine learning
-
-A training pipeline can select a partition from a frozen dataset and request up to 256 windows per HTTP call, subject to the server’s sample limits. The snapshot ID keeps the input signals stable as the live database changes.
-
-```mermaid
-flowchart LR
-    A["Reviewed recordings"] --> B["Dataset snapshot"]
-    B --> C["Select a subject partition"]
-    C --> D["Read signal windows"]
-    D --> E["External training or analysis"]
-```
-
-For AI assistants, developers can use the [Swagger specification](https://github.com/EEG-DB/eeg-db/blob/main/docs/swagger.json) to build tools around authorized queries. For example, a tool could compute per-channel statistics locally and send the assistant a summary. A dedicated MCP adapter and a PyTorch data loader are [proposed integrations](https://github.com/EEG-DB/.github/blob/main/docs/roadmap.md).
-
-[See a two-recording HTTP request and how to handle gaps →](https://github.com/EEG-DB/.github/blob/main/docs/ai-integration.md)
-
-## System architecture
-
-Use the server for shared research workflows or embed the storage engine directly in a local application.
+### AI training pipelines
 
 ```mermaid
 flowchart TD
-    A["Research tools and ML pipelines"] -->|HTTP| B["EEGDB server"]
-    C["Desktop and SDK clients"] -->|HTTP or TCP| B
-    B --> D["eegdb-storage"]
-    E["Local applications"] -->|Embedded API| D
-    D --> F["SQLite metadata"]
-    D --> G["Indexed EDB segments"]
-    D --> H["eegdb-codec"]
+    A["Versioned dataset snapshot"] --> B["Select a subject partition"]
+    B --> C["Batch signal windows over HTTP"]
+    C --> D["External training or analysis"]
 ```
 
-[Explore storage, query execution and compression →](https://github.com/EEG-DB/.github/blob/main/docs/architecture.md)
+Request up to 256 windows per HTTP call, subject to server sample limits. [See a two-recording HTTP request and how to handle gaps →](https://github.com/EEG-DB/.github/blob/main/docs/ai-integration.md)
 
-## Project ecosystem
+Use the [Swagger specification](https://github.com/EEG-DB/eeg-db/blob/main/docs/swagger.json) to build tools around authorized queries.
 
-| Project | Description |
-| --- | --- |
-| [**eeg-db**](https://github.com/EEG-DB/eeg-db) | Neurophysiological time-series database server. |
-| [**eegdb-storage**](https://github.com/EEG-DB/eegdb-storage) | Embeddable storage engine for compressed neural signal data. |
-| [**eegdb-codec**](https://github.com/EEG-DB/eegdb-codec) | Adaptive signal compression and decompression library. |
-| [**eegdb_client_py**](https://github.com/EEG-DB/eegdb_client_py) | Python SDK, desktop application, CLI, and notebook integration. |
-| [eeg_convert](https://github.com/EEG-DB/eeg_convert) | Neurophysiological data format conversion. |
-| [eeg-simulator](https://github.com/EEG-DB/eeg-simulator) | Physiological EEG simulation and visualization. |
+**Planned integrations** · A read-only MCP server and a PyTorch DataLoader are [proposals with no scheduled release](https://github.com/EEG-DB/.github/blob/main/docs/roadmap.md).
 
-## Storage performance
-
-The December 16, 2026 embedded benchmark imported 78 public EDF recordings (1,014.02 MB) and read every channel after reopening the database. Digital samples were verified after timing.
-
-| Compression profile | Import (MB/s) | Full read (MB/s) | EDB size (MB) | Compression ratio |
-| --- | ---: | ---: | ---: | ---: |
-| Fast | 260.88 | 411.29 | 513.92 | 1.97× |
-| Balanced | 75.97 | 202.14 | 349.24 | 2.90× |
-| Smallest | 33.99 | 114.20 | 336.88 | 3.01× |
-
-Rates use original file bytes and median times over three runs per file. The OS cache remained enabled. Short-window latency and network performance require separate measurements.
-
-[Download the 78 recordings and reproduce the test](https://github.com/EEG-DB/.github/blob/main/benchmarks/storage.md) · [Compression results](https://github.com/EEG-DB/.github/blob/main/benchmarks/compression.md) · [Server test plan](https://github.com/EEG-DB/.github/blob/main/benchmarks/database.md)
-
-## Getting started
-
-| I want to... | Start here |
-| --- | --- |
-| Deploy a neural signal database | [EEGDB Server](https://github.com/EEG-DB/eeg-db#快速开始) |
-| Embed signal storage | [Storage Engine](https://github.com/EEG-DB/eegdb-storage#快速使用) |
-| Compress neural signals | [Compression Library](https://github.com/EEG-DB/eegdb-codec) |
-| Import and browse recordings | [Python Client](https://github.com/EEG-DB/eegdb_client_py) |
-| Prepare a training dataset | [Research workflow](https://github.com/EEG-DB/.github/blob/main/docs/platform.md) |
-| Read a batch of signal windows | [HTTP example](https://github.com/EEG-DB/.github/blob/main/docs/ai-integration.md) |
-| Run performance tests | [Benchmark guide](https://github.com/EEG-DB/.github/blob/main/benchmarks/README.md) |
-
-## EEG simulation
+## EEG Simulator
 
 [EEG Simulator](https://github.com/EEG-DB/eeg-simulator) models cortical sources and projects their activity onto scalp electrodes using EEG forward models. Researchers can vary source activity and noise to test signal processing algorithms under controlled conditions.
+
+### Anatomical Modeling
+
+![Anatomical Modeling](assets/model.png)
+
+### Cortical Signal Sources
+
+![Cortical Signal Sources](assets/source.png)
+
+### Real-time EEG Visualization
+
+![Real-time EEG Visualization](assets/realtime.png)
 
 [Explore the simulation architecture and screenshots →](https://github.com/EEG-DB/.github/blob/main/docs/simulation.md)
 

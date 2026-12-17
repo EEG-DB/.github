@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="510" viewBox="0 0 960 510" font-family="Arial, DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="960" height="510" rx="10" fill="#082339"/>
+<rect x="14" y="14" width="460" height="234" rx="10" fill="#12364f"/>
+<text x="32" y="52" font-size="23" fill="#f5fbff" text-anchor="start" font-weight="600">File size · MB</text>
+<text x="30" y="94" font-size="16" fill="#bed2e1" text-anchor="start" font-weight="600">EDF</text>
+<rect x="130" y="79" width="222" height="16" rx="4" fill="#bed2e1"/>
+<text x="458" y="94" font-size="17" fill="#f5fbff" text-anchor="end" font-weight="600">1,014.02</text>
+<text x="30" y="136" font-size="16" fill="#bed2e1" text-anchor="start" font-weight="600">Fast</text>
+<rect x="130" y="121" width="113" height="16" rx="4" fill="#75b8ed"/>
+<text x="458" y="136" font-size="17" fill="#f5fbff" text-anchor="end" font-weight="600">513.92</text>
+<text x="30" y="178" font-size="16" fill="#bed2e1" text-anchor="start" font-weight="600">Balanced</text>
+<rect x="130" y="163" width="76" height="16" rx="4" fill="#66dfc9"/>
+<text x="458" y="178" font-size="17" fill="#f5fbff" text-anchor="end" font-weight="600">349.24</text>
+<text x="30" y="220" font-size="16" fill="#bed2e1" text-anchor="start" font-weight="600">Smallest</text>
+<rect x="130" y="205" width="74" height="16" rx="4" fill="#b3a7ff"/>
+<text x="458" y="220" font-size="17" fill="#f5fbff" text-anchor="end" font-weight="600">336.88</text>
+<rect x="486" y="14" width="460" height="234" rx="10" fill="#12364f"/>
+<text x="504" y="52" font-size="23" fill="#f5fbff" text-anchor="start" font-weight="600">Lossless compression</text>
+<text x="502" y="94" font-size="16" fill="#bed2e1" text-anchor="start" font-weight="600">Fast</text>
+<rect x="602" y="79" width="145" height="16" rx="4" fill="#75b8ed"/>
+<text x="930" y="94" font-size="17" fill="#f5fbff" text-anchor="end" font-weight="600">1.97×</text>
+<text x="502" y="136" font-size="16" fill="#bed2e1" text-anchor="start" font-weight="600">Balanced</text>
+<rect x="602" y="121" width="214" height="16" rx="4" fill="#66dfc9"/>
+<text x="930" y="136" font-size="17" fill="#f5fbff" text-anchor="end" font-weight="600">2.90×</text>
+<text x="502" y="178" font-size="16" fill="#bed2e1" text-anchor="start" font-weight="600">Smallest</text>
+<rect x="602" y="163" width="222" height="16" rx="4" fill="#b3a7ff"/>
+<text x="930" y="178" font-size="17" fill="#f5fbff" text-anchor="end" font-weight="600">3.01×</text>
+<rect x="14" y="262" width="460" height="234" rx="10" fill="#12364f"/>
+<text x="32" y="300" font-size="23" fill="#f5fbff" text-anchor="start" font-weight="600">Import · MB/s</text>
+<text x="30" y="342" font-size="16" fill="#bed2e1" text-anchor="start" font-weight="600">Fast</text>
+<rect x="130" y="327" width="222" height="16" rx="4" fill="#75b8ed"/>
+<text x="458" y="342" font-size="17" fill="#f5fbff" text-anchor="end" font-weight="600">260.88</text>
+<text x="30" y="384" font-size="16" fill="#bed2e1" text-anchor="start" font-weight="600">Balanced</text>
+<rect x="130" y="369" width="65" height="16" rx="4" fill="#66dfc9"/>
+<text x="458" y="384" font-size="17" fill="#f5fbff" text-anchor="end" font-weight="600">75.97</text>
+<text x="30" y="426" font-size="16" fill="#bed2e1" text-anchor="start" font-weight="600">Smallest</text>
+<rect x="130" y="411" width="29" height="16" rx="4" fill="#b3a7ff"/>
+<text x="458" y="426" font-size="17" fill="#f5fbff" text-anchor="end" font-weight="600">33.99</text>
+<rect x="486" y="262" width="460" height="234" rx="10" fill="#12364f"/>
+<text x="504" y="300" font-size="23" fill="#f5fbff" text-anchor="start" font-weight="600">Full read · MB/s</text>
+<text x="502" y="342" font-size="16" fill="#bed2e1" text-anchor="start" font-weight="600">Fast</text>
+<rect x="602" y="327" width="222" height="16" rx="4" fill="#75b8ed"/>
+<text x="930" y="342" font-size="17" fill="#f5fbff" text-anchor="end" font-weight="600">411.29</text>
+<text x="502" y="384" font-size="16" fill="#bed2e1" text-anchor="start" font-weight="600">Balanced</text>
+<rect x="602" y="369" width="109" height="16" rx="4" fill="#66dfc9"/>
+<text x="930" y="384" font-size="17" fill="#f5fbff" text-anchor="end" font-weight="600">202.14</text>
+<text x="502" y="426" font-size="16" fill="#bed2e1" text-anchor="start" font-weight="600">Smallest</text>
+<rect x="602" y="411" width="62" height="16" rx="4" fill="#b3a7ff"/>
+<text x="930" y="426" font-size="17" fill="#f5fbff" text-anchor="end" font-weight="600">114.20</text>
+</svg>
