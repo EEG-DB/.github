@@ -1,3 +1,5 @@
+<img src="../profile/assets/eegdb-icon.png" width="24" align="absmiddle" alt=""> [EEGDB](../profile/README.md) · [Guides](../README.md) · [Benchmarks](../benchmarks/README.md)
+
 # Research data platform
 
 A sleep lab may collect several nights per participant and ask two scorers to label each night. EEGDB keeps recording identity, expert decisions and the data used in an experiment distinct.

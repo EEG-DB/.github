@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="146" viewBox="0 0 960 146" font-family="Arial, DejaVu Sans, sans-serif">
-<rect x="0" y="0" width="960" height="146" rx="10" fill="#082339"/>
-<text x="120" y="34" font-size="15" fill="#66dfc9" text-anchor="middle" font-weight="600">SMALLEST</text>
-<text x="120" y="84" font-size="42" fill="#f5fbff" text-anchor="middle" font-weight="600">3.01×</text>
-<text x="120" y="118" font-size="18" fill="#bed2e1" text-anchor="middle" font-weight="600">Lossless compression</text>
-<path d="M240 25v96" fill="none" stroke="#28516b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="360" y="34" font-size="15" fill="#66dfc9" text-anchor="middle" font-weight="600">FAST</text>
-<text x="360" y="84" font-size="42" fill="#f5fbff" text-anchor="middle" font-weight="600">260.88</text>
-<text x="360" y="118" font-size="18" fill="#bed2e1" text-anchor="middle" font-weight="600">Import · MB/s</text>
-<path d="M480 25v96" fill="none" stroke="#28516b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="600" y="34" font-size="15" fill="#66dfc9" text-anchor="middle" font-weight="600">FAST</text>
-<text x="600" y="84" font-size="42" fill="#f5fbff" text-anchor="middle" font-weight="600">411.29</text>
-<text x="600" y="118" font-size="18" fill="#bed2e1" text-anchor="middle" font-weight="600">Full read · MB/s</text>
-<path d="M720 25v96" fill="none" stroke="#28516b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="840" y="34" font-size="15" fill="#66dfc9" text-anchor="middle" font-weight="600">PHYSIONET</text>
-<text x="840" y="84" font-size="42" fill="#f5fbff" text-anchor="middle" font-weight="600">78</text>
-<text x="840" y="118" font-size="18" fill="#bed2e1" text-anchor="middle" font-weight="600">Public EDF recordings</text>
+<rect x="0" y="0" width="960" height="146" rx="10" fill="#281D39"/>
+<text x="120" y="34" font-size="15" fill="#FFB83D" text-anchor="middle" font-weight="600">SMALLEST</text>
+<text x="120" y="84" font-size="42" fill="#FFFCFA" text-anchor="middle" font-weight="600">3.01×</text>
+<text x="120" y="118" font-size="18" fill="#E0D6EF" text-anchor="middle" font-weight="600">Lossless compression</text>
+<path d="M240 25v96" fill="none" stroke="#624980" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="360" y="34" font-size="15" fill="#FFB83D" text-anchor="middle" font-weight="600">FAST</text>
+<text x="360" y="84" font-size="42" fill="#FFFCFA" text-anchor="middle" font-weight="600">260.88</text>
+<text x="360" y="118" font-size="18" fill="#E0D6EF" text-anchor="middle" font-weight="600">Import · MB/s</text>
+<path d="M480 25v96" fill="none" stroke="#624980" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="600" y="34" font-size="15" fill="#FFB83D" text-anchor="middle" font-weight="600">FAST</text>
+<text x="600" y="84" font-size="42" fill="#FFFCFA" text-anchor="middle" font-weight="600">411.29</text>
+<text x="600" y="118" font-size="18" fill="#E0D6EF" text-anchor="middle" font-weight="600">Full read · MB/s</text>
+<path d="M720 25v96" fill="none" stroke="#624980" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="840" y="34" font-size="15" fill="#FFB83D" text-anchor="middle" font-weight="600">PHYSIONET</text>
+<text x="840" y="84" font-size="42" fill="#FFFCFA" text-anchor="middle" font-weight="600">78</text>
+<text x="840" y="118" font-size="18" fill="#E0D6EF" text-anchor="middle" font-weight="600">Public EDF recordings</text>
 </svg>

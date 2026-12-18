@@ -1,6 +1,8 @@
 <div align="center">
 
-<img width="100%" src="assets/banner.svg" alt="EEGDB — Neurophysiological Data Infrastructure for Research and AI. From raw neural signals to reproducible AI-ready datasets.">
+<h1><img width="528" src="assets/eegdb-logo.png" alt="EEGDB — From Neurons to Data."></h1>
+
+EEGDB turns neural recordings into searchable signals, reviewed annotations and reproducible datasets for research and AI.
 
 [Website](https://eegdb.net) · [Quick Start](https://github.com/EEG-DB/eeg-db#快速开始) · [Documentation](https://github.com/EEG-DB/.github/blob/main/README.md) · [Benchmarks](https://github.com/EEG-DB/.github/blob/main/benchmarks/README.md) · [Roadmap](https://github.com/EEG-DB/.github/blob/main/docs/roadmap.md)
 
@@ -12,7 +14,7 @@
 
 ## Neural Data Lifecycle
 
-EEGDB helps teams manage EEG, MEG and other neurophysiological recordings, publish reviewed labels and retrieve selected channels and time ranges for analysis.
+Start with a recorded EEG or MEG signal, or [simulate one from cortical sources](https://github.com/EEG-DB/.github/blob/main/docs/simulation.md). [Organize recordings and review labels](https://github.com/EEG-DB/.github/blob/main/docs/platform.md), then [retrieve the same channels and time windows](https://github.com/EEG-DB/.github/blob/main/docs/ai-integration.md) for each experiment.
 
 <img width="100%" src="assets/data-lifecycle.svg" alt="Acquisition → Format conversion → Compression and storage → Data management → Annotation and quality control → Dataset construction → Query and analysis → External AI training">
 

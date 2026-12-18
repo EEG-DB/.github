@@ -1,3 +1,5 @@
+<img src="../profile/assets/eegdb-icon.png" width="24" align="absmiddle" alt=""> [EEGDB](../profile/README.md) · [Guides](../README.md) · [Benchmarks](../benchmarks/README.md)
+
 # EEG Simulator
 
 [**EEG Simulator**](https://github.com/EEG-DB/eeg-simulator) is a physiology-based EEG simulation and visualization application built with MNE-Python and PyQt6.
@@ -28,6 +30,10 @@ flowchart TD
     F --> G
     G --> H
     G --> I
+
+    classDef default fill:#F2ECFA,stroke:#684E91,color:#281D39
+    classDef result fill:#FFF0CF,stroke:#B36B00,color:#281D39
+    class G,H,I result
 ```
 
 ## Key Features

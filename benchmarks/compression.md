@@ -1,3 +1,5 @@
+<img src="../profile/assets/eegdb-icon.png" width="24" align="absmiddle" alt=""> [EEGDB](../profile/README.md) · [Guides](../README.md) · [Benchmarks](README.md)
+
 # Historical compression benchmarks
 
 These runs used different recordings and settings from the [78-file storage benchmark](storage.md). The percentages in the 75-recording table show compressed size relative to original digital sample bytes.

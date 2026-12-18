@@ -1,3 +1,5 @@
+<img src="../profile/assets/eegdb-icon.png" width="24" align="absmiddle" alt=""> [EEGDB](../profile/README.md) · [Guides](../README.md) · [Benchmarks](../benchmarks/README.md)
+
 # EEGDB architecture
 
 ## System Architecture
@@ -20,6 +22,10 @@ flowchart TD
     D --> E
     D --> F
     D --> G
+
+    classDef default fill:#F2ECFA,stroke:#684E91,color:#281D39
+    classDef result fill:#FFF0CF,stroke:#B36B00,color:#281D39
+    class F,G result
 ```
 
 EEGDB separates application interfaces, database services, signal persistence, and compression into independent components.
@@ -80,6 +86,10 @@ flowchart TD
     G --> I
     F --> I
     C --> I
+
+    classDef default fill:#F2ECFA,stroke:#684E91,color:#281D39
+    classDef result fill:#FFF0CF,stroke:#B36B00,color:#281D39
+    class F,G,I result
 ```
 
 ### Storage Capabilities
@@ -130,6 +140,10 @@ flowchart LR
     F["Signal Samples"]
 
     A --> B --> C --> D --> E --> F
+
+    classDef default fill:#F2ECFA,stroke:#684E91,color:#281D39
+    classDef result fill:#FFF0CF,stroke:#B36B00,color:#281D39
+    class F result
 ```
 
 The query engine locates relevant segments and overlapping data blocks through metadata and indexes. Segmented encoding enables selective decoding where supported.
@@ -224,6 +238,10 @@ flowchart LR
     D --> E
     E --> F
     F --> G
+
+    classDef default fill:#F2ECFA,stroke:#684E91,color:#281D39
+    classDef result fill:#FFF0CF,stroke:#B36B00,color:#281D39
+    class G result
 ```
 
 | Domain | Applications |

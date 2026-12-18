@@ -1,3 +1,5 @@
+<img src="../profile/assets/eegdb-icon.png" width="24" align="absmiddle" alt=""> [EEGDB](../profile/README.md) · [Guides](../README.md) · [Benchmarks](README.md)
+
 # Server benchmark plan
 
 End-to-end database performance should be evaluated separately from embedded storage performance.

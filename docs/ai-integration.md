@@ -1,3 +1,5 @@
+<img src="../profile/assets/eegdb-icon.png" width="24" align="absmiddle" alt=""> [EEGDB](../profile/README.md) · [Guides](../README.md) · [Benchmarks](../benchmarks/README.md)
+
 # AI and machine learning with EEGDB
 
 Use the server HTTP API to supply signal windows to an external analysis program or training pipeline. The example below builds a batch of two 30-second windows for a sleep study.
