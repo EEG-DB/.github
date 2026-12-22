@@ -1,43 +1,23 @@
-<img src="../profile/assets/eegdb-icon.png" width="24" align="absmiddle" alt=""> [EEGDB](../profile/README.md) · [Guides](../README.md) · [Benchmarks](../benchmarks/README.md)
+# 按任务选择入口 / Choosing a workflow
 
-# Research and roadmap
+### 本地阅览
 
-## Proposed integrations
+在 [Studio](https://github.com/EEG-DB/eegdb-studio) 打开独立目录，导入文件后双击 Study。用通道组、导联和显示滤波查看波形。查看当前窗口的频段功率和 ERP，或将质检结果保存为标注集。
 
-These ideas are open for discussion. They have no scheduled release.
+### 团队复核
 
-- **AI tools** — Explore a read-only Model Context Protocol (MCP) adapter for dataset discovery, channel metadata and bounded window summaries.
-- **Training data** — Build a Python data loader that maps subject partitions and frozen windows to PyTorch batches, with explicit handling of missing samples.
-- **Research examples** — Demonstrate a sleep staging experiment from reviewed labels through evaluation on held-out subjects.
+[启动服务端](https://github.com/EEG-DB/eeg-db)，使用全局管理员创建账户并授予库权限。在 Studio 中连接 TLS TCP。通过[协作流程](platform.md)发布个人版本或共识。保留独立账号与各自的提交。
 
-[Available HTTP workflow](ai-integration.md)
+### 嵌入与科研计算
 
-## Research Directions
+程序内存储使用 [Storage](https://github.com/EEG-DB/eegdb-storage)，已有容器只需压缩块时使用 [Codec](https://github.com/EEG-DB/eegdb-codec)。需要固定训练输入时按[训练数据指南](ai-integration.md)读取快照。验证采集场景可用[模拟器](simulation.md)生成文件。
 
-EEGDB combines software engineering with research into neurophysiological signal representation, simulation, and data management.
+[架构 / Architecture](architecture.md) · [测量方法 / Measurement](../benchmarks/README.md)
 
-### Neural Signal Storage
+## English
 
-- Specialized storage architectures for neurophysiological signals
-- High-throughput continuous signal ingestion
-- Low-latency random access
-- Large-scale neural signal dataset management
-- Event-oriented signal retrieval
+For local review, import a recording into an exclusive Studio directory. Open the study, adjust channels and montage, inspect band power and ERPs or save a quality report as a label set.
 
-### Neural Signal Compression
+For team review, start the server, create accounts and grant database permissions. Connect Studio via TLS TCP and publish individual or consensus revisions through the collaboration APIs.
 
-- Lossless neural signal compression
-- Adaptive encoding and segmentation
-- Multi-channel signal correlation
-- Compression-aware random access
-- Computationally efficient encoding and decoding
-
-### Neural Signal Simulation
-
-- Physiological EEG simulation
-- Cortical source modeling
-- Neural source coupling
-- Synthetic EEG dataset generation
-- Noise and artifact modeling
-
-Research publications, technical reports, and reproducible experimental results will be shared as the project evolves.
+Embed Storage for database operations or Codec for payloads in your own container. Read snapshots for fixed training inputs. Generate test files with EEG Simulator.

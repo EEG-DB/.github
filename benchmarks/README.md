@@ -1,24 +1,15 @@
-<img src="../profile/assets/eegdb-icon.png" width="24" align="absmiddle" alt=""> [EEGDB](../profile/README.md) · [Guides](../README.md)
+# 性能测量 / Performance measurements
 
-# EEGDB benchmarks
+选择与实际操作相同的测量范围。
 
-| Question | Evidence |
-| --- | --- |
-| How fast can I import and read entire recordings? | [78-file storage benchmark and downloads](storage.md) |
-| How quickly can I retrieve a short interval? | [Embedded query workloads](storage.md#storage-engine-query-benchmarks) |
-| How much space do compressed recordings use? | [Historical compression tests](compression.md) |
-| What does a remote client experience? | [Server benchmark plan](database.md) |
+Choose a measurement boundary matching the operation you want to evaluate.
 
-Full-recording throughput uses source file bytes. Range-query throughput counts returned signal data. Server measurements also include transport and serialization. Compare results within the same workload.
+- [78 份公开记录、下载和嵌入式查询 / 78 public recordings, downloads and embedded reads](storage.md)
+- [睡眠记录和 75 份公开 EEG 的压缩体积 / Sleep and public EEG compression sizes](compression.md)
+- [服务端请求计时 / Timing server requests](database.md)
 
-## Sources
+[Storage 基准 / Storage suite](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/BENCHMARK.md) · [Codec 基准 / Codec suite](https://github.com/EEG-DB/eegdb-codec/blob/main/docs/BENCHMARK.md)
 
-- [CAP Sleep Database](https://physionet.org/content/capslpdb/1.0.0/)
-- [EEG Motor Movement/Imagery Database](https://physionet.org/content/eegmmidb/1.0.0/)
-- [CHB-MIT Scalp EEG Database](https://physionet.org/content/chbmit/1.0.0/)
-- [Historical storage engine version](https://github.com/EEG-DB/eegdb-storage/tree/fd67e62)
-- [Historical codec version](https://github.com/EEG-DB/eegdb-codec/tree/13dc83a)
-- [Storage Benchmark Guide](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/BENCHMARK.md)
-- [Database Testing Guide](https://github.com/EEG-DB/eeg-db/blob/main/docs/TESTING.md)
+压缩载荷、完整 EDB 段和数据库目录的大小分别计量。整文件吞吐按源文件大小计算，短窗口吞吐按返回的样本计算。服务端还包含连接、授权、编码与传输成本。
 
-- [Sleep-EDF Expanded](https://physionet.org/content/sleep-edfx/1.0.0/)
+Measure payloads, complete EDB files and database directories separately. Full-file rates use source bytes. Range reads use returned sample bytes. Server requests include connection, authorization, serialization and transfer costs.

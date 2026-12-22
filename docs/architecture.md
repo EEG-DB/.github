@@ -1,255 +1,43 @@
-<img src="../profile/assets/eegdb-icon.png" width="24" align="absmiddle" alt=""> [EEGDB](../profile/README.md) · [Guides](../README.md) · [Benchmarks](../benchmarks/README.md)
+# 系统架构 / System architecture
 
-# EEGDB architecture
+入口由数据归属决定。个人工作区由 Studio 直接打开 Storage 目录。团队数据库由 eeg-db 进程打开，Studio 使用 TCP 访问。不要让两个进程同时打开同一目录。
 
-## System Architecture
+## 数据路径
 
-```mermaid
-flowchart TD
-    A["Research Applications / BCI Systems"]
-    B["Python SDK / Desktop / CLI"]
-    C["EEGDB Server"]
-    D["EEGDB Storage Engine"]
-    E["EEGDB Codec"]
-    F[("SQLite Metadata")]
-    G[("Compressed EDB Segments")]
+1. Studio 的 `studio/io` 解析记录格式并组织通道、样本、来源与事件。远程模式通过 TLS TCP Protobuf，嵌入模式通过 Python 绑定访问原生库。其他应用可以在服务端开启 HTTP 时使用 HTTPS。
+2. 服务端验证身份与库权限，解析请求范围并执行预算检查。平台库保存人员关联、发布状态、任务和数据集。Study 的采样、事件、质量标记及研究标注保存在各自数据库。
+3. Storage 在 SQLite 中记录元数据和段引用。采样经 WAL 和 MemTable 刷入 EDB。读取合并内存与相交段并保留缺口。Codec 按通道类型编码块，返回载荷及算法号。
+4. Studio 将样本与覆盖区间对齐，按连续段处理滤波、参考、统计、PSD 和 ERP。WebGL 2 绘制波形。原始采样保持独立。外部训练程序可按快照 ID 读窗。
 
-    A --> B
-    A -.->|"Embedded API"| D
-    B -->|"HTTP / TCP"| C
-    B -.->|"Local Access"| D
-    C --> D
-    D --> E
-    D --> F
-    D --> G
+## 时间与标记
 
-    classDef default fill:#F2ECFA,stroke:#684E91,color:#281D39
-    classDef result fill:#FFF0CF,stroke:#B36B00,color:#281D39
-    class F,G result
-```
-
-EEGDB separates application interfaces, database services, signal persistence, and compression into independent components.
-
-Three deployment models are supported:
-
-- **Server Mode:** Centralized recording storage, access control, and data management.
-- **Embedded Mode:** Direct integration of the storage engine into scientific and engineering applications.
-- **Standalone Codec:** Independent signal compression and decompression without database dependencies.
-
-## Database Server
-
-[eeg-db](https://github.com/EEG-DB/eeg-db) provides network-accessible database services for neurophysiological recordings.
-
-### Server Capabilities
-
-- HTTP REST API
-- TCP binary protocol
-- Multi-database management
-- Authentication and access control
-- Recording and channel management
-- Continuous sample ingestion
-- Event and epoch queries
-- Signal retrieval and export
-- Server-side signal analysis
-- Background tasks
-- Data integrity verification
-- Quality annotation management
-
-The server enables multiple applications and research users to access centrally managed neurophysiological data.
-
-## Storage Engine
-
-[eegdb-storage](https://github.com/EEG-DB/eegdb-storage) is an embeddable storage engine designed for compressed, indexed neurophysiological signal storage.
-
-### Storage Architecture
+采样索引按通道解释。信号窗口和研究标注采用相对微秒或相应索引，区间左闭右开，点标注起止相同。采集事件使用采集时钟。Studio 将事件减去录制原点与波形对齐。质量标记、标注集和采集事件各自保存。
 
 ```mermaid
 flowchart TD
-    A["Continuous Samples"]
-    B["Write-Ahead Log"]
-    C["MemTable"]
-    D["Flush"]
-    E["Adaptive Compression"]
-    F[("EDB Segments")]
-    G[("SQLite Metadata")]
-    H["Compaction"]
-    I["Query Engine"]
-
-    A --> B
-    A --> C
-    C --> D
-    D --> E
-    E --> F
-    D --> G
-    F --> H
-    H --> F
-    G --> I
-    F --> I
-    C --> I
-
-    classDef default fill:#F2ECFA,stroke:#684E91,color:#281D39
-    classDef result fill:#FFF0CF,stroke:#B36B00,color:#281D39
-    class F,G,I result
+  A[EDF/BDF · FIF · BIDS] --> S[Studio]
+  S -->|Local Python / C| E[Storage]
+  S -->|TLS TCP 8081| D[eeg-db]
+  H[HTTP clients] -->|HTTPS 8080| D
+  D --> P[Platform metadata and snapshots]
+  D --> E
+  E --> M[SQLite metadata]
+  E --> W[WAL and MemTable]
+  W --> B[EDB segments]
+  B <--> C[Codec]
 ```
 
-### Storage Capabilities
+| 项目 / Project | 主要职责 | Responsibilities |
+| --- | --- | --- |
+| [EEGDB Studio](https://github.com/EEG-DB/eegdb-studio) | macOS 阅览、文件交换、标注、频谱、ERP、质检与分组 | Desktop review, file I/O, annotations, spectra, ERPs, quality checks and splits |
+| [eeg-db](https://github.com/EEG-DB/eeg-db) | 数据库服务、账户权限、人员登记、盲标、快照和窗口查询 | Database service, access control, identity review, blinded tasks, snapshots and windows |
+| [eegdb-storage](https://github.com/EEG-DB/eegdb-storage) | 本地持久化、覆盖区间、事件与标注版本 | Embedded persistence, signal spans, events and revisions |
+| [eegdb-codec](https://github.com/EEG-DB/eegdb-codec) | 样本与事件编解码、范围读取、C 解码接口 | Sample and event coding, range decoding and a C decoder |
 
-- Write-ahead logging and recovery
-- In-memory sample buffering
-- LSM-inspired storage architecture
-- Immutable EDB segments
-- Fixed and adaptive storage windows
-- Block-level indexing
-- Channel-level random access
-- Segmented signal decoding
-- Background compaction
-- Metadata management through SQLite
-- Configurable cold storage
-- Go, C, Python, and .NET interfaces
+## English
 
-## Query Engine
+For individual work, Studio owns a local database directory through the Storage binding. For teams, the server owns the directory and Studio connects over TLS TCP. Give each directory a single owner process. Other applications can use optional HTTPS.
 
-Neurophysiological research often requires access to a small portion of a long recording.
+Studio parses source formats. The server authorizes reads and writes and enforces budgets. Its platform database tracks people, publication, tasks and datasets. Storage owns study data, events, quality marks and annotation revisions. SQLite records metadata and file references. WAL and MemTables feed indexed EDB segments. Codec returns encoded bytes and the selected algorithm.
 
-For example, a researcher analyzing a nine-hour sleep recording may only need a few EEG channels within a 30-second interval surrounding a specific event.
-
-EEGDB retrieves the relevant signal blocks instead of loading and decoding the entire recording.
-
-### Query Capabilities
-
-| Query Type | Description |
-| --- | --- |
-| Time Range | Retrieve samples within a specified time interval. |
-| Sample Index | Retrieve samples by their original sample indices. |
-| Single Channel | Read an individual channel independently. |
-| Multi-channel | Retrieve multiple selected channels. |
-| Batch Query | Retrieve multiple channel ranges in a single API call. |
-| Event Query | Retrieve experimental events and annotations. |
-| Epoch Retrieval | Extract signal windows around selected events. |
-| Metadata Query | Search recordings using acquisition metadata and attributes. |
-
-### Query Execution
-
-```mermaid
-flowchart LR
-    A["Query Request"]
-    B["Study & Channel Lookup"]
-    C["Segment Index"]
-    D["Relevant Blocks"]
-    E["Selective Decoding"]
-    F["Signal Samples"]
-
-    A --> B --> C --> D --> E --> F
-
-    classDef default fill:#F2ECFA,stroke:#684E91,color:#281D39
-    classDef result fill:#FFF0CF,stroke:#B36B00,color:#281D39
-    class F result
-```
-
-The query engine locates relevant segments and overlapping data blocks through metadata and indexes. Segmented encoding enables selective decoding where supported.
-
-Queries also account for active samples that have not yet been flushed to persistent storage.
-
-This approach is designed to reduce unnecessary disk access, decompression overhead, and memory consumption.
-
-## Compression Engine
-
-[eegdb-codec](https://github.com/EEG-DB/eegdb-codec) is a specialized compression and decompression library for neurophysiological signals and experimental events.
-
-Neural signals exhibit temporal correlations, varying statistical characteristics, and potential dependencies between channels.
-
-EEGDB Codec explores these characteristics through adaptive compression strategies.
-
-### Compression Capabilities
-
-- Differential and predictive encoding
-- Rice coding and bit packing
-- Gorilla-style encoding
-- FLAC and WavPack integration
-- LZ4 and Zstandard integration
-- Adaptive encoding strategy selection
-- Multi-channel compression
-- Shared entropy models
-- Block-based and segmented encoding
-- Range-based decoding
-- Lossless integer sample compression
-
-### Compression Modes
-
-| Mode | Design Objective |
-| --- | --- |
-| `fast` | Prioritize encoding throughput. |
-| `balanced` | Balance compression efficiency and computational cost. |
-| `smallest` | Prioritize compression efficiency. |
-
-The codec can be integrated independently into neural recording systems, scientific applications, and other storage engines.
-
-## Python Client & Developer Tools
-
-[eegdb_client_py](https://github.com/EEG-DB/eegdb_client_py) provides Python-based access to the EEGDB ecosystem.
-
-It includes:
-
-- Python client interfaces
-- Command-line tools
-- Desktop graphical application
-- Notebook integration
-- Recording import and export
-- Waveform visualization
-- Event and epoch retrieval
-- PSD and ERP previews
-- Signal quality inspection
-- Resumable uploads
-- Local embedded storage access
-
-### Data Interoperability
-
-| Format or Standard | Description |
-| --- | --- |
-| EDF / EDF+ | European Data Format |
-| BDF / BDF+ | BioSemi Data Format |
-| FIF | Functional neuroimaging data format |
-| BrainVision | BrainVision EEG recording format |
-| EEGLAB | EEGLAB dataset format |
-| Curry | Curry neurophysiological recording format |
-| XDF | Extensible Data Format |
-| BIDS | Dataset discovery and metadata integration |
-| LSL | Live signal acquisition |
-
-Format support varies by component and import or export implementation.
-
-## Neurophysiological Data Workflow
-
-The EEGDB ecosystem is designed to support the neurophysiological data lifecycle, from signal generation and acquisition to storage, retrieval, and analysis.
-
-```mermaid
-flowchart LR
-    A["Signal Simulation"]
-    B["Signal Acquisition"]
-    C["Data Import"]
-    D["Compression"]
-    E["Storage"]
-    F["Query"]
-    G["Analysis"]
-
-    A --> C
-    B --> C
-    C --> D
-    D --> E
-    E --> F
-    F --> G
-
-    classDef default fill:#F2ECFA,stroke:#684E91,color:#281D39
-    classDef result fill:#FFF0CF,stroke:#B36B00,color:#281D39
-    class G result
-```
-
-| Domain | Applications |
-| --- | --- |
-| Neuroscience | Experimental recording management, simulation, and event-based analysis. |
-| Brain-Computer Interfaces | Signal acquisition, simulation, and experimental data storage. |
-| Sleep Research | Long-duration PSG storage and selective signal retrieval. |
-| Neural Engineering | System validation, compression, and algorithm development. |
-| Artificial Intelligence | Synthetic data generation and neural signal dataset preparation. |
-| Scientific Software | Embedded signal storage and compression. |
-| Research Infrastructure | Centralized neurophysiological data management. |
+Reads merge memory and relevant segments, preserving gaps. Each channel has its own sample grid. Relative microseconds align annotations and windows. Intervals are half-open and equal annotation endpoints represent points. Subtract the recording origin to align acquisition events. Studio computes montages, filters, statistics, spectra and ERPs and renders through WebGL 2. External training code can consume frozen windows.

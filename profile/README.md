@@ -1,135 +1,52 @@
 <div align="center">
-
-<h1><img width="528" src="assets/eegdb-logo.png" alt="EEGDB — From Neurons to Data."></h1>
-
-EEGDB turns neural recordings into searchable signals, reviewed annotations and reproducible datasets for research and AI.
-
-[Website](https://eegdb.net) · [Quick Start](https://github.com/EEG-DB/eeg-db#快速开始) · [Documentation](https://github.com/EEG-DB/.github/blob/main/README.md) · [Benchmarks](https://github.com/EEG-DB/.github/blob/main/benchmarks/README.md) · [Roadmap](https://github.com/EEG-DB/.github/blob/main/docs/roadmap.md)
-
+<img width="528" src="assets/eegdb-logo.png" alt="EEGDB — From Neurons to Data.">
 </div>
 
-<img width="100%" src="assets/highlights.svg" alt="Smallest achieved 3.01× lossless compression. Fast imported at 260.88 MB/s and read at 411.29 MB/s across 78 public EDF recordings.">
+EEGDB 用于保存、查询和标注 EEG/MEG 记录。研究者可以在本地打开数据库，也可以连接服务端，与团队共享记录、复核标注并冻结可复现的数据集。
 
-**Embedded storage benchmark** · 10-second storage windows, OS cache enabled. **Smallest** achieved 3.01× compression. **Fast** reached 260.88 MB/s on import and 411.29 MB/s on full reads. [Compare all three profiles](#storage--query-performance).
+EEGDB stores, queries and annotates EEG and MEG recordings. Work locally or connect to a shared server for collaborative review and reproducible datasets.
 
-## Neural Data Lifecycle
+[Studio](https://github.com/EEG-DB/eegdb-studio) · [启动服务端 / Start the server](https://github.com/EEG-DB/eeg-db#快速开始) · [文档中心 / Documentation](https://github.com/EEG-DB/.github/blob/main/README.md)
 
-Start with a recorded EEG or MEG signal, or [simulate one from cortical sources](https://github.com/EEG-DB/.github/blob/main/docs/simulation.md). [Organize recordings and review labels](https://github.com/EEG-DB/.github/blob/main/docs/platform.md), then [retrieve the same channels and time windows](https://github.com/EEG-DB/.github/blob/main/docs/ai-integration.md) for each experiment.
+| 项目 / Project | 主要职责 | Responsibilities |
+| --- | --- | --- |
+| [EEGDB Studio](https://github.com/EEG-DB/eegdb-studio) | macOS 阅览、文件交换、标注、频谱、ERP、质检与分组 | Desktop review, file I/O, annotations, spectra, ERPs, quality checks and splits |
+| [eeg-db](https://github.com/EEG-DB/eeg-db) | 数据库服务、账户权限、人员登记、盲标、快照和窗口查询 | Database service, access control, identity review, blinded tasks, snapshots and windows |
+| [eegdb-storage](https://github.com/EEG-DB/eegdb-storage) | 本地持久化、覆盖区间、事件与标注版本 | Embedded persistence, signal spans, events and revisions |
+| [eegdb-codec](https://github.com/EEG-DB/eegdb-codec) | 样本与事件编解码、范围读取、C 解码接口 | Sample and event coding, range decoding and a C decoder |
 
-<img width="100%" src="assets/data-lifecycle.svg" alt="Acquisition → Format conversion → Compression and storage → Data management → Annotation and quality control → Dataset construction → Query and analysis → External AI training">
+## 从记录到研究数据集 / From recording to dataset
 
-## Project Ecosystem
+在 Studio 导入文件，按通道和时间查看信号，选择导联与滤波器，保存独立标注。多人研究可在服务端登记受试者、发布共识并冻结明确划分的数据集。训练代码按快照 ID 读取窗口，结合实际覆盖区间处理缺失值。
 
-### Core infrastructure
+Import a recording in Studio, inspect channels and time ranges, choose a montage and filters and save labels independently. Teams can register people, publish consensus and freeze explicit splits. Training code reads windows by snapshot ID and uses coverage spans to locate gaps.
 
-<table>
-<tr>
-<td width="50%" valign="top"><img src="assets/icons/server.svg" width="28" alt=""><br><a href="https://github.com/EEG-DB/eeg-db"><strong>eeg-db</strong></a><br>Neurophysiological database server with HTTP and TCP access.</td>
-<td width="50%" valign="top"><img src="assets/icons/storage.svg" width="28" alt=""><br><a href="https://github.com/EEG-DB/eegdb-storage"><strong>eegdb-storage</strong></a><br>Embedded storage engine for Go, C, Python and C# (.NET).</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><img src="assets/icons/codec.svg" width="28" alt=""><br><a href="https://github.com/EEG-DB/eegdb-codec"><strong>eegdb-codec</strong></a><br>Adaptive compression and decoding for signals and events.</td>
-<td width="50%" valign="top"><img src="assets/icons/client.svg" width="28" alt=""><br><a href="https://github.com/EEG-DB/eegdb_client_py"><strong>eegdb_client_py</strong></a><br>Python SDK, desktop application, CLI and notebook tools.</td>
-</tr>
-</table>
+[系统架构 / Architecture](https://github.com/EEG-DB/.github/blob/main/docs/architecture.md) · [操作指南 / Workflows](https://github.com/EEG-DB/.github/blob/main/docs/roadmap.md) · [科研协作 / Collaboration](https://github.com/EEG-DB/.github/blob/main/docs/platform.md) · [训练数据 / Training data](https://github.com/EEG-DB/.github/blob/main/docs/ai-integration.md) · [性能测量 / Benchmarks](https://github.com/EEG-DB/.github/blob/main/benchmarks/README.md) · [信号仿真 / Simulation](https://github.com/EEG-DB/.github/blob/main/docs/simulation.md)
 
-### Supporting tools
+## 嵌入式存储性能 / Embedded storage performance
 
-<table>
-<tr>
-<td width="50%" valign="top"><img src="assets/icons/sim.svg" width="28" alt=""><br><a href="https://github.com/EEG-DB/eeg-simulator"><strong>eeg-simulator</strong></a><br>Physiology-based EEG simulation and visualization.</td>
-<td width="50%" valign="top"><img src="assets/icons/convert.svg" width="28" alt=""><br><a href="https://github.com/EEG-DB/eeg_convert"><strong>eeg_convert</strong></a><br>Format conversion for EDF, BDF and CDT recordings.</td>
-</tr>
-</table>
+<img width="100%" src="assets/highlights.svg" alt="Fast 260.88 MB/s import, 411.29 MB/s read. Smallest 3.01×.">
 
-## System Architecture
+78 份公开 EDF 文件，10 秒存储窗口，启用系统缓存。文件基准在本地直接生成 SSTable 并读取全部通道，读回后逐点核对。压缩倍数按源文件和完整 EDB 的字节数计算。
 
-Use the server for shared studies or [embed the storage engine](https://github.com/EEG-DB/eegdb-storage#快速使用) directly in a local application.
+Direct SSTable imports and local full reads cover 78 public EDF files with ten-second windows and OS caching enabled. Samples were verified outside the read timer. Ratios compare source file bytes with complete EDB bytes.
 
-<img width="100%" src="assets/architecture.svg" alt="Clients reach EEGDB Server via HTTP or TCP. Local applications use the embedded API. Both paths use the storage engine, SQLite metadata, EEGDB Codec and indexed EDB segments.">
-
-[Explore storage, query execution and compression →](https://github.com/EEG-DB/.github/blob/main/docs/architecture.md)
-
-## Storage & Query Performance
-
-The December 16, 2026 embedded benchmark imported 78 public EDF recordings (1,014.02 MB) and read every channel after reopening the database. Digital samples were verified after timing.
-
-| Compression profile | Import (MB/s) | Full read (MB/s) | EDB size (MB) | Compression ratio |
+| Compression profile | Import (MB/s) | All-channel query (MB/s) | EDB size (MB) | Compression ratio |
 | --- | ---: | ---: | ---: | ---: |
 | Fast | 260.88 | 411.29 | 513.92 | 1.97× |
 | Balanced | 75.97 | 202.14 | 349.24 | 2.90× |
 | Smallest | 33.99 | 114.20 | 336.88 | 3.01× |
 
-<img width="100%" src="assets/performance.svg" alt="File size, lossless ratio, import and full-read rates by profile. Values appear in the table above.">
+[复现步骤与数据来源 / Reproduction and data](https://github.com/EEG-DB/.github/blob/main/benchmarks/storage.md)
 
-Throughput divides total source bytes by the sum of per-file median times across three runs. The OS cache remained enabled. File sizes compare the source EDF files with the resulting EDB segments.
+## 信号仿真 / Signal simulation
 
-[Download the 78 recordings and reproduce the test](https://github.com/EEG-DB/.github/blob/main/benchmarks/storage.md) · [Compression results](https://github.com/EEG-DB/.github/blob/main/benchmarks/compression.md) · [Server test plan](https://github.com/EEG-DB/.github/blob/main/benchmarks/database.md)
+[EEG Simulator](https://github.com/EEG-DB/eeg-simulator) 可通过皮层源和正向模型生成用于验证工作流的 EEG。将 EDF 或 FIF 输出导入 Studio 即可查看。
 
-**Planned query benchmarks** · Time-range query latency, channel-selective query latency, random window reads, batch window queries and concurrent queries require separate measurements.
+EEG Simulator projects cortical activity to sensors through a forward model. Import its EDF or FIF output in Studio to exercise the workflow.
 
-## Research & AI Integration
+![EEG Simulator](assets/realtime.png)
 
-In a sleep study, keep all nights from each participant in one partition. Freeze the recordings with their published sleep scores, then reuse the snapshot ID to retrieve the same 30-second windows across experiments.
+各组件的使用和分发条件见对应仓库的许可文件。研究合作与商业授权请访问 [eegdb.net](https://eegdb.net)。
 
-| Research task | How EEGDB supports it |
-| --- | --- |
-| Store long recordings | Import EDF files or stream samples into compressed, indexed storage. |
-| Organize a cohort | [Link recordings to verified subjects](https://github.com/EEG-DB/eeg-db/blob/main/docs/PEOPLE.md) and review possible identity matches. |
-| Review incoming data | Inspect [signal quality](https://github.com/EEG-DB/eeg-db/blob/main/docs/QUALITY.md) and [check for duplicate files and waveforms](https://github.com/EEG-DB/eeg-db/blob/main/docs/DUPLICATES.md). |
-| Resolve scoring disagreements | Collect [independent annotations](https://github.com/EEG-DB/eeg-db/blob/main/docs/ANNOTATIONS.md), run blinded review and publish consensus labels. |
-| Prepare an experiment | [Split by subject and freeze a dataset](https://github.com/EEG-DB/eeg-db/blob/main/docs/DATASETS.md) with optional published label revisions. |
-| Retrieve signals | [Batch windows across recordings](https://github.com/EEG-DB/eeg-db/blob/main/docs/windows.md) by sample index or time, with optional physical unit conversion. |
-
-[Follow a study from import to publication →](https://github.com/EEG-DB/.github/blob/main/docs/platform.md)
-
-### AI training pipelines
-
-```mermaid
-flowchart TD
-    A["Versioned dataset snapshot"] --> B["Select a subject partition"]
-    B --> C["Batch signal windows over HTTP"]
-    C --> D["External training or analysis"]
-```
-
-Request up to 256 windows per HTTP call, subject to server sample limits. [See a two-recording HTTP request and how to handle gaps →](https://github.com/EEG-DB/.github/blob/main/docs/ai-integration.md)
-
-Use the [Swagger specification](https://github.com/EEG-DB/eeg-db/blob/main/docs/swagger.json) to build tools around authorized queries.
-
-**Planned integrations** · A read-only MCP server and a PyTorch DataLoader are [proposals with no scheduled release](https://github.com/EEG-DB/.github/blob/main/docs/roadmap.md).
-
-## EEG Simulator
-
-[EEG Simulator](https://github.com/EEG-DB/eeg-simulator) models cortical sources and projects their activity onto scalp electrodes using EEG forward models. Researchers can vary source activity and noise to test signal processing algorithms under controlled conditions.
-
-### Anatomical Modeling
-
-![Anatomical Modeling](assets/model.png)
-
-### Cortical Signal Sources
-
-![Cortical Signal Sources](assets/source.png)
-
-### Real-time EEG Visualization
-
-![Real-time EEG Visualization](assets/realtime.png)
-
-[Explore the simulation architecture and screenshots →](https://github.com/EEG-DB/.github/blob/main/docs/simulation.md)
-
-## Research and collaboration
-
-We welcome reproducible experiments, performance evaluations and research collaborations in signal storage, compression and simulation. See the [research directions and roadmap](https://github.com/EEG-DB/.github/blob/main/docs/roadmap.md) or visit [eegdb.net](https://eegdb.net).
-
-## Intellectual property and licensing
-
-Patent applications have been filed for certain technologies developed within EEGDB. Related research publications and reproducible experimental results are planned.
-
-EEGDB adopts a component-specific licensing approach.
-
-Academic research, education, personal experimentation, and engineering collaboration are encouraged, subject to the applicable license terms.
-
-Separate commercial authorization may be available for product integration, commercial deployment, redistribution, and hosted services where required by the applicable license.
-
-Please refer to the `LICENSE` file in each repository for specific licensing terms. Nothing in this overview modifies rights previously granted under existing licenses.
-
-For research collaboration, intellectual property inquiries, and commercial licensing, please visit our official website.
+See each repository’s license files for use and distribution terms. Visit [eegdb.net](https://eegdb.net) for research collaboration and commercial licensing.

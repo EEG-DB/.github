@@ -1,14 +1,12 @@
-<img src="../profile/assets/eegdb-icon.png" width="24" align="absmiddle" alt=""> [EEGDB](../profile/README.md) · [Guides](../README.md) · [Benchmarks](../benchmarks/README.md)
+# 脑电仿真 / EEG Simulator
 
-# EEG Simulator
+[EEG Simulator](https://github.com/EEG-DB/eeg-simulator) 使用 MNE-Python 和 PyQt6，根据皮层源、源间耦合、电极布局和正向模型生成头皮信号。可设置噪声、伪迹和时长，观察波形、FFT 和头皮地形图。
 
-[**EEG Simulator**](https://github.com/EEG-DB/eeg-simulator) is a physiology-based EEG simulation and visualization application built with MNE-Python and PyQt6.
+## 用模拟记录验证 Studio
 
-Instead of generating synthetic waveforms directly at the electrode level, EEG Simulator supports modeling cortical signal sources and projecting their activity onto scalp electrodes through EEG forward models.
-
-It provides a configurable environment for neural signal simulation, algorithm development, neuroscience education, and brain-computer interface research.
-
-## Simulation Architecture
+1. 准备解剖模型与电极布局，选择皮层源及耦合参数。记录仿真配置，便于核对预期信号。
+2. 设置固定时长并导出 EDF 或 FIF。模拟器还支持 LSL 流。这里的文件工作流使用导出文件。
+3. 在 Studio 打开数据库，导入输出文件并检查通道、采样率和时长。用相同导联和窗口比较频谱，另存研究标注。
 
 ```mermaid
 flowchart TD
@@ -36,49 +34,17 @@ flowchart TD
     class G,H,I result
 ```
 
-## Key Features
+### 解剖模型 / Anatomy
+![Anatomy](../profile/assets/model.png)
 
-| Feature | Description |
-| --- | --- |
-| Anatomical Modeling | Source spaces, cortical surfaces, BEM models, and EEG forward solutions. |
-| Cortical Sources | Define signal sources using dipoles, cortical patches, and anatomical regions. |
-| Signal Generation | Oscillations, ERP, Gaussian waveforms, transient signals, and custom waveforms. |
-| Source Coupling | Linear, nonlinear, delayed, and geometry-weighted interactions. |
-| Electrode Configuration | Configurable electrode montages and output channels. |
-| Noise & Artifacts | White, pink, brown, 1/f, power-line, EOG, EMG, and ECG noise. |
-| Real-time Visualization | Multi-channel waveforms, FFT spectra, and scalp topographic maps. |
-| Data Export | EDF and FIF file export. |
-| Live Streaming | Real-time signal streaming through LSL. |
-| Project Management | Save and reuse simulation configurations. |
+### 皮层源 / Sources
+![Sources](../profile/assets/source.png)
 
-## Anatomical Model & Forward Modeling
+### 实时阅览 / Live view
+![Visualization](../profile/assets/realtime.png)
 
-Configure anatomical models, cortical source spaces, electrode montages, and EEG forward solutions.
+## English
 
-![Model Preparation](https://raw.githubusercontent.com/EEG-DB/eeg-simulator/main/docs/pic/model.png)
+EEG Simulator uses MNE-Python and PyQt6 to project coupled cortical sources through a forward model onto scalp sensors. Configure the montage, noise, artifacts and duration. Inspect waveforms, FFT and topographic views.
 
-## Cortical Signal Sources
-
-Create configurable cortical signal sources and define their temporal activity, spatial distribution, and interactions.
-
-![Cortical Signal Sources](https://raw.githubusercontent.com/EEG-DB/eeg-simulator/main/docs/pic/source.png)
-
-## Real-time Visualization
-
-Visualize simulated EEG through multi-channel waveforms, frequency spectra, and scalp topographic maps.
-
-![Real-time Visualization](https://raw.githubusercontent.com/EEG-DB/eeg-simulator/main/docs/pic/realtime.png)
-
-## Research Applications
-
-- EEG signal processing algorithm validation
-- Brain-computer interface experiments
-- EEG source localization research
-- Functional connectivity experiments
-- ERP and oscillatory activity simulation
-- Noise and artifact removal evaluation
-- Synthetic EEG dataset generation
-- Neural engineering system validation
-- Neuroscience education
-
-[Explore EEG Simulator](https://github.com/EEG-DB/eeg-simulator)
+Save the model and source parameters, export a known duration to EDF or FIF and import the file in Studio. Verify channels, sampling rates and duration. Compare spectra under matching montages and window bounds. Save research labels independently. LSL streaming is a separate simulator output.

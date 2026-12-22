@@ -1,25 +1,23 @@
-<img src="../profile/assets/eegdb-icon.png" width="24" align="absmiddle" alt=""> [EEGDB](../profile/README.md) · [Guides](../README.md) · [Benchmarks](../benchmarks/README.md)
+# 共享数据库与标注复核 / Shared databases and review
 
-# Research data platform
+研究团队在同一个数据库中管理记录。每位标注人使用独立账户，管理员按库授予读写权限。Studio 负责查看、编辑与比较结果集，工作流接口负责发布、盲标和复核。
 
-A sleep lab may collect several nights per participant and ask two scorers to label each night. EEGDB keeps recording identity, expert decisions and the data used in an experiment distinct.
+1. **登记与查重**。由全局管理员在上传后使用核验过的编号关联研究对象。相同来源摘要和相同波形分开检查。相同波形可能对应不同的标注。
+2. **独立标注**。为每个结果集选择固定层规则，按完整快照保存。写入者编辑自己的草稿。发布后的明确版本供读者查看。质检标记与采集事件独立存放。
+3. **盲标**。复核人指定至少两名其他写入者。收集阶段每人仅见自身提交。全员提交后复核人核对差异，提交理由和完整共识，再发布共识版本。任务外的公开内容仍可见。
+4. **冻结**。每个成员必须带明确的 `split`。需要标签时指定已发布的 `set_id` 和 `revision`。服务端检查身份、重复信号和跨组冲突。训练前重新检查快照。
 
-## Prepare recordings
+本地库文件可直接读出私人草稿。备份和目录访问需独立控制。要恢复团队数据，停服后保留账户、平台库、冻结信号和数据库目录。
 
-1. Import recordings using the [server](https://github.com/EEG-DB/eeg-db). Review channel labels, sampling rates and [signal quality](https://github.com/EEG-DB/eeg-db/blob/main/docs/QUALITY.md).
-2. [Link studies to verified subjects](https://github.com/EEG-DB/eeg-db/blob/main/docs/PEOPLE.md). Review possible matches before merging identities. Multiple nights from the same participant should share one identity.
-3. [Check for duplicates](https://github.com/EEG-DB/eeg-db/blob/main/docs/DUPLICATES.md) using file provenance and signal fingerprints. A matching waveform and a matching subject answer different questions. Review both before splitting the cohort.
+[人员 / People](https://github.com/EEG-DB/eeg-db/blob/main/docs/PEOPLE.md) · [查重 / Duplicates](https://github.com/EEG-DB/eeg-db/blob/main/docs/DUPLICATES.md) · [标注 / Annotations](https://github.com/EEG-DB/eeg-db/blob/main/docs/ANNOTATIONS.md) · [训练数据 / Training data](ai-integration.md)
 
-## Publish labels
+## English
 
-Use [independent annotation revisions or blinded review](https://github.com/EEG-DB/eeg-db/blob/main/docs/ANNOTATIONS.md). For a consensus set, reviewers adjudicate disagreements before publication. Record the published set ID and revision used by each study.
+Use separate accounts and grant access per database. Edit and compare sets in Studio. Use the workflow APIs for publication and blinded review.
 
-## Freeze an experiment
+1. A global administrator links uploaded studies to verified identities. Compare source digests and signal fingerprints independently. Identical signals may have different labels.
+2. Save complete revisions under fixed layer rules. Writers control private drafts. Published revisions are available to readers. Quality marks and acquisition events are separate.
+3. A reviewer assigns at least two other writers. Participants see their own submissions during collection. After all submit, the reviewer compares results, records a reason and publishes consensus. Public material outside the task remains visible.
+4. Freeze members with explicit splits and optional exact published set revisions. The server checks identity, duplication and cross-split conflicts. Recheck the snapshot before training.
 
-Create a [dataset version](https://github.com/EEG-DB/eeg-db/blob/main/docs/DATASETS.md) with selected studies, split weights and a seed. The server assigns subjects to partitions and freezes the signals. Include exact published label revisions for supervised learning or omit them for a signal-only dataset.
-
-Database readers can see published versions. Review channel names, labels and custom attributes for identifying information before publication.
-
-Keep the snapshot ID with the experiment. After an identity correction, use the dataset check endpoint to review current subject assignments and possible overlap. Publish a new version if the cohort needs correction.
-
-[Read windows from a snapshot](ai-integration.md) · [Server API](https://github.com/EEG-DB/eeg-db/blob/main/docs/API.md)
+Direct access to local files can reveal private drafts. Protect directories and backups. Stop the server before preserving accounts, the platform database, frozen signals and all database directories.

@@ -1,10 +1,10 @@
-<img src="../profile/assets/eegdb-icon.png" width="24" align="absmiddle" alt=""> [EEGDB](../profile/README.md) · [Guides](../README.md) · [Benchmarks](README.md)
+# 嵌入式读写基准 / Embedded storage benchmarks
 
-# Embedded storage benchmarks
+基准包含 78 份公开 EDF 文件，共 1,014,020,544 字节。导入基准使用专用文件导入器，直接生成 SSTable，绕过 WAL 和 MemTable。固定 10 秒存储窗口，关闭共享 Huffman。导入后重新打开数据库，读取所有通道，在计时外逐点验证数字样本。每份文件测量三次，先取中位耗时再求和。吞吐量为源文件总字节数除以总耗时。完整 EDB 体积包含索引和头部。系统缓存开启。
 
-## Import and Query Performance
+完整复现请在 Storage 根目录使用 Bash、Go、C 编译器、curl 和 Python 3。脚本把文件下载到独立临时目录。仅验证流程时可把一份记录放入空目录，再将该目录传给 `python3 scripts/benchmark.py`。查看生成的 `report.md`。
 
-The December 16, 2026 [storage benchmark](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/BENCHMARK.md) measured local imports and full-recording queries across 78 EDF/BDF files (1,014.02 MB). Each import used 10-second storage windows. After reopening the database, the benchmark queried every channel and then verified each digital sample outside the timed interval.
+区间查询基准使用预热缓存，涵盖全读、单通道一秒、多通道一秒、批量区间以及打开后读取再关闭。默认合成输入为 4 通道、512 Hz、16 秒，支持 INT16、INT24 与 FLOAT64。记录延迟、返回字节吞吐和内存分配。
 
 | Compression profile | Import (MB/s) | All-channel query (MB/s) | EDB size (MB) | Compression ratio |
 | --- | ---: | ---: | ---: | ---: |
@@ -12,14 +12,10 @@ The December 16, 2026 [storage benchmark](https://github.com/EEG-DB/eegdb-storag
 | Balanced | 75.97 | 202.14 | 349.24 | 2.90× |
 | Smallest | 33.99 | 114.20 | 336.88 | 3.01× |
 
-Throughput uses total source bytes divided by the sum of per-file median times over three runs. The OS cache remained enabled. These figures measure full scans and do not predict latency for short time ranges or selected channels.
-
-## Reproduce the Benchmark
-
-Download the 78 EDF recordings from PhysioNet (version 1.0.0 of each dataset). For a quick test, download [S001R01.edf](https://physionet.org/files/eegmmidb/1.0.0/S001/S001R01.edf) into an empty directory and pass that directory to `scripts/benchmark.py`.
+## 复现 / Reproduction
 
 <details>
-<summary>Direct downloads by dataset and subject</summary>
+<summary>按数据集下载 / Direct downloads by dataset and subject</summary>
 
 - **CHB-MIT Scalp EEG** — [chb01_01.edf](https://physionet.org/files/chbmit/1.0.0/chb01/chb01_01.edf) · [chb01_02.edf](https://physionet.org/files/chbmit/1.0.0/chb01/chb01_02.edf) · [chb01_03.edf](https://physionet.org/files/chbmit/1.0.0/chb01/chb01_03.edf) · [chb01_04.edf](https://physionet.org/files/chbmit/1.0.0/chb01/chb01_04.edf) · [chb01_05.edf](https://physionet.org/files/chbmit/1.0.0/chb01/chb01_05.edf)
 - **CAP Sleep Database** — [nfle1.edf](https://physionet.org/files/capslpdb/1.0.0/nfle1.edf)
@@ -31,8 +27,6 @@ Download the 78 EDF recordings from PhysioNet (version 1.0.0 of each dataset). F
 - **EEG Motor Movement/Imagery · S005** — [R01](https://physionet.org/files/eegmmidb/1.0.0/S005/S005R01.edf) · [R02](https://physionet.org/files/eegmmidb/1.0.0/S005/S005R02.edf) · [R03](https://physionet.org/files/eegmmidb/1.0.0/S005/S005R03.edf) · [R04](https://physionet.org/files/eegmmidb/1.0.0/S005/S005R04.edf) · [R05](https://physionet.org/files/eegmmidb/1.0.0/S005/S005R05.edf) · [R06](https://physionet.org/files/eegmmidb/1.0.0/S005/S005R06.edf) · [R07](https://physionet.org/files/eegmmidb/1.0.0/S005/S005R07.edf) · [R08](https://physionet.org/files/eegmmidb/1.0.0/S005/S005R08.edf) · [R09](https://physionet.org/files/eegmmidb/1.0.0/S005/S005R09.edf) · [R10](https://physionet.org/files/eegmmidb/1.0.0/S005/S005R10.edf) · [R11](https://physionet.org/files/eegmmidb/1.0.0/S005/S005R11.edf) · [R12](https://physionet.org/files/eegmmidb/1.0.0/S005/S005R12.edf) · [R13](https://physionet.org/files/eegmmidb/1.0.0/S005/S005R13.edf) · [R14](https://physionet.org/files/eegmmidb/1.0.0/S005/S005R14.edf)
 
 </details>
-
-To run the full comparison from the root of an `eegdb-storage` checkout with Go, Python 3 and curl installed, use Bash. Keep all recordings in one directory because the benchmark scans only its immediate files.
 
 ```bash
 (
@@ -57,11 +51,9 @@ To run the full comparison from the root of an `eegdb-storage` checkout with Go,
 )
 ```
 
-Compare the EEGDB rows in the generated `report.md` with the table above. The script also benchmarks general-purpose compressors.
+<a id="storage-engine-query-benchmarks"></a>
 
-## Storage Engine Query Benchmarks
-
-The storage benchmark suite measures persisted signal retrieval through the storage API independently of network transport.
+## 区间查询 / Storage engine query benchmarks
 
 | Workload | Description |
 | --- | --- |
@@ -71,19 +63,6 @@ The storage benchmark suite measures persisted signal retrieval through the stor
 | Batch Range | Retrieve multiple channel ranges through a single API call. |
 | Open–Read–Close | Open a database, retrieve a signal window, and close the database. |
 
-The benchmark suite supports INT16, INT24, and Float64 signal workloads, as well as real EDF/BDF recordings.
-
-The default synthetic read workload contains four channels sampled at 512 Hz for 16 seconds.
-
-Query measurements include:
-
-- Operation latency
-- Returned signal throughput
-- Memory allocation per operation
-- Allocation count per operation
-
-Run the storage query benchmarks from the `eegdb-storage` repository:
-
 ```bash
 python3 scripts/benchmark.py \
   --output /tmp/storage-reads \
@@ -91,8 +70,6 @@ python3 scripts/benchmark.py \
   --count 5 \
   --benchtime 500ms
 ```
-
-Storage window configurations can also be evaluated:
 
 ```bash
 python3 scripts/benchmark.py \
@@ -102,6 +79,10 @@ python3 scripts/benchmark.py \
   --output /tmp/storage-auto
 ```
 
-Standard persisted-read benchmarks use warmed caches. Results should not be interpreted as cold-disk access performance.
-
 See the [Storage Benchmark Guide](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/BENCHMARK.md) for benchmark configuration, workload definitions, and measurement methodology.
+
+## English
+
+The corpus contains 78 public EDF files (1,014,020,544 bytes). The dedicated benchmark importer writes SSTables directly, bypassing WAL and MemTables. Storage used ten-second windows with shared Huffman disabled. All channels were read after reopening and digital samples verified outside the timer. Throughput divides source bytes by the sum of per-file median times across three runs. EDB sizes include indexes and headers. OS caching was enabled.
+
+Run the download script at the Storage root with Bash, Go, a C compiler, curl and Python 3. For a smoke test, put a single recording in an empty directory and pass it to the benchmark script. Inspect the EEGDB rows in `report.md`. The separate range benchmarks use warmed caches and measure latency, returned throughput and allocation. Synthetic inputs use four channels at 512 Hz for 16 seconds. Full-scan figures do not predict network or short-range latency.

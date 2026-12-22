@@ -1,12 +1,10 @@
-<img src="../profile/assets/eegdb-icon.png" width="24" align="absmiddle" alt=""> [EEGDB](../profile/README.md) · [Guides](../README.md) · [Benchmarks](README.md)
+# 无损压缩体积 / Lossless compression sizes
 
-# Historical compression benchmarks
+分别列出单份睡眠记录与两组公开 EEG 文件的测量。压缩占比为 EDB 大小除以原始数字样本字节数。EDB 包含数据块、头和索引。数据库目录还包括元数据等文件。读回时逐样本核对。
 
-These runs used different recordings and settings from the [78-file storage benchmark](storage.md). The percentages in the 75-recording table show compressed size relative to original digital sample bytes.
+睡眠记录为 PhysioNet CAP Sleep Database 的 `nfle1.edf`，包含 22 个通道，其中 13 个为 EEG。采用固定 120 秒窗口、Smallest 档位，关闭共享 Huffman。75 份公开记录的表格按数据集列出三种档位的占比。与[整文件基准](storage.md)比较时注意两者分母不同。
 
-## Clinical Sleep Recording Benchmark
-
-Lossless storage benchmark using `nfle1.edf`, a clinical polysomnography recording from the PhysioNet CAP Sleep Database.
+## 睡眠记录 / Sleep recording
 
 | Metric | Result |
 | --- | ---: |
@@ -20,16 +18,7 @@ Lossless storage benchmark using `nfle1.edf`, a clinical polysomnography recordi
 | Compression ratio | **3.33×** |
 | Digital sample verification | Exact |
 
-```
-Original Samples  ████████████████████  100.00%
-EEGDB             ██████                 30.07%
-```
-
-The benchmark uses a fixed 120-second window, the `smallest` encoding mode, and disabled shared Huffman coding.
-
-## Public EEG Dataset Benchmarks
-
-Historical benchmarks across 75 complete EEG recordings from two publicly available datasets.
+## 公开记录 / Public EEG
 
 | Dataset | Recordings | Fast | Balanced | Smallest |
 | --- | ---: | ---: | ---: | ---: |
@@ -37,7 +26,7 @@ Historical benchmarks across 75 complete EEG recordings from two publicly availa
 | CHB-MIT Scalp EEG | 5 | 48.73% | 41.55% | 40.63% |
 | **Overall** | **75** | **49.21%** | **42.03%** | **40.39%** |
 
-## Import Throughput
+## 75 份记录的导入 / Importing 75 recordings
 
 | Mode | Compressed EDB | Complete Database | Import Throughput |
 | --- | ---: | ---: | ---: |
@@ -45,11 +34,8 @@ Historical benchmarks across 75 complete EEG recordings from two publicly availa
 | Balanced | 158.28 MB | 170.22 MB | 13.0 MB/s |
 | Smallest | 152.09 MB | 164.03 MB | 12.4 MB/s |
 
-All recordings were verified through sample-by-sample readback.
+## English
 
-Compressed sizes are measured relative to the original digital sample bytes. EDB sizes include compressed samples, block headers, and indexes.
+These measurements cover one CAP sleep recording and a separate collection of 75 public EEG recordings. Percentages divide EDB bytes by original digital sample bytes. EDB includes blocks, headers and indexes. Complete database sizes include metadata and other files. Digital samples were checked individually.
 
-Complete database sizes additionally include metadata and other storage overhead.
-
-- [Historical storage engine version](https://github.com/EEG-DB/eegdb-storage/tree/fd67e62)
-- [Historical codec version](https://github.com/EEG-DB/eegdb-codec/tree/13dc83a)
+The CAP recording `nfle1.edf` has 22 channels including 13 EEG channels. It used fixed 120-second windows, Smallest and no shared Huffman. The public corpus table lists size percentages by dataset. The 78-file benchmark uses source file bytes as its denominator.
