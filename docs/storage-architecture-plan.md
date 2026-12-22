@@ -1,12 +1,14 @@
-# EEGDB 独立科研数据库架构规划 / Standalone research database plan
+# EEGDB 科研数据库架构与代码改造方案 / Research database implementation plan
 
-[中文](#zh) · [English](#en) · [现有系统架构 / Current architecture](architecture.md)
+[中文方案](#zh) · [按文件实施](#changes) · [验收](#acceptance) · [English](#en) · [Implementation guide](#implementation)
 
 <a id="zh"></a>
 
 ## 目标与范围
 
-**一名研究者只安装 Studio 和它所需的 Storage、Codec 组件，就能在本机完成从导入记录到恢复冻结数据集的全过程。** 团队通过 eeg-db 访问同一套数据管理能力，服务端负责身份认证、授权、资源控制和审计。
+**Storage 独立完成科研数据管理，Server 提供网络化和多用户能力，Studio 完成科研分析与交互。**
+
+一名研究者只安装 Studio 和它所需的 Storage、Codec 组件，就能在本机完成从导入记录到恢复冻结数据集的全过程。 团队通过 eeg-db 访问同一套数据管理能力，服务端负责身份认证、授权、资源控制和审计。
 
 本文是跨项目实施规划。以下接口名和目录名用于说明设计，已发布的接口以各仓库的使用文档为准。
 
@@ -110,7 +112,58 @@ Storage 区分文件来源摘要与规范化信号指纹，指纹携带算法版
 - **单库独立恢复**需使用限定在该库的人员映射，避免复制其他库的人员信息和共享密钥。无法确认的映射进入待复核状态。恢复原库保留实例身份，克隆为新库时分配新实例 ID 并显式重建关联。
 - 恢复先在隔离目录校验，再交付可打开的数据库。缺失副本、摘要不符或错误的 Catalog 关联应报告确切对象，不能静默发布不完整结果。
 
-### 5. 实施顺序与交付条件
+<a id="changes"></a>
+
+### 5. 按文件实施
+
+下列路径相对于各自仓库根目录。以一个完整用例为单位交付，每次先实现 Storage 的数据规则和测试，再接入远程与本地调用方。目录和方法名为建议命名。
+
+#### 5.1 eegdb-storage
+
+| 修改位置 | 具体改法 | 验证重点 |
+| --- | --- | --- |
+| `storage.go`、`internal/db/db.go`、`internal/meta/schema.go` | 保留独立入口 `Open(path)`。增加可选共享登记入口 `OpenWithCatalog(path, catalog)`。首次建库生成实例 ID，持久化登记模式和共享目录标识，重开时核对 | 目录重命名、同名新库、关联错误的 Catalog、共享目录离线 |
+| 新增 `people.go` 和 `internal/meta/people.go` | 从 Server 的 `internal/platform/people.go` 提取登记、查找、合并、区分、撤销和历史。独立与共享模式共用规则，按实例 ID 限定 Study 关联 | 同一签发方下重复登记幂等，纠错有历史，跨库查找受范围限制 |
+| `annotations.go`、`internal/db/annotations.go`、`internal/meta/annotations.go` | 复用现有层和版本模型，将归属、发布、任务和提交表纳入同库事务。由事务内部函数写入首版和归属，避免先提交再补偿删除 | 注入第二步写入失败，验证首版、归属和任务状态一起回滚 |
+| 新增 `duplicates.go`、`windows.go`，复用 `internal/db/coverage.go`、`span_query.go` | 提取现有指纹规范和窗口规划函数。实时数据与快照实现同一个只读接口，统一时间换算、稀疏区间和标定。读取前返回预算所需的样本数 | 同一记录刷盘前后指纹一致，返回顺序、缺口和零值一致 |
+| 新增 `datasets.go`、`internal/db/datasets.go`、`internal/meta/datasets.go` | 从 Server 提取成员检查、信号复制、清单发布和复查。冻结从 Store 获取源数据。单独管理临时副本、已发布引用和活动读者 | 复制中断、发布竞争、同人跨组、复用副本、源记录删除 |
+| `internal/db/backup.go`、`check.go`、`db_gc.go`、`internal/meta/deletion.go` | 将备份清单、引用校验和回收扩展到冻结信号及科研元数据。区分删除源记录与显式删除快照 | 备份恢复后可离线读取，损坏副本可定位，仍有引用的信号不被删除 |
+| `bindings/native/`、`bindings/c/`、`bindings/python/eegdb_storage/__init__.py`、`bindings/dotnet/Eegdb.Storage/Storage.cs` | 为每组操作补齐原生入口与封装。元数据复用标注绑定的请求模式，采样使用类型化缓冲区。统一错误分类、内存释放和句柄关闭 | 同一测试库顺序交给各绑定读取，比较 64 位索引、通道 0、可选字段和版本号 |
+
+#### 5.2 eeg-db
+
+| 修改位置 | 交给 Storage | 留在 Server |
+| --- | --- | --- |
+| `cmd/eegdb/serve.go`、`internal/bootstrap/`、`pkg/server/` | 数据库实例 ID、科研表初始化、共享身份登记和归档句柄 | 读取配置、打开和关闭共享目录、管理各库租约、账户与连接 |
+| `internal/platform/store.go`、`people.go` | 身份数据和操作规则 | 鉴权、操作人、作用域和审计。库名管理仍由 `pkg/server/catalog.go` 负责 |
+| `internal/platform/annotations.go`、`review.go` | 发布、提交和审核状态的一致性 | 在 `internal/application` 统一归属与可见性检查，保留 `assignments.go` 的有效账户及写权限检查 |
+| `internal/platform/datasets.go`、`snapshot.go` | 归档与清单、版本校验、快照读取、交叉复查 | 发布授权、请求限额、并发调度、审计和错误映射 |
+| `internal/application/duplicates.go`、`windows.go`、`signal_query.go`、`multi_signal_query.go` | 可复用的计算规则和查询执行 | 请求校验、资源预算、超时和取消 |
+| `internal/transport/httpapi/`、`internal/transport/tcpapi/protobuf_research.go`、`tcp_server.go` | 通过共享应用服务调用 Store | 路径、消息、会话和响应转换。移除科研接口对 `*sql.DB`、`PlatformDB` 和 `platform.Archive` 的直接引用 |
+
+两种协议调用同一组应用服务。服务端从会话读取操作者和库作用域，不信任请求体自报的身份。将 Storage 错误统一映射为 HTTP 状态与 TCP 错误码。保留现有对外路径、字段号和响应语义。全部调用方切换并完成等价测试后，移除已无职责的 `internal/platform` 实现。
+
+#### 5.3 eegdb-studio 与 eegdb-codec
+
+1. 在 `studio/io/transport/base.py` 定义本地和远程共用的科研操作。在 `storage_client.py` 调用 Python Storage 绑定，在 `tcp_client.py` 调用协议接口。通过 `research.py` 统一返回结构，保留空字段、64 位索引和零值。
+2. 在 `studio/session.py` 让 `Session.freeze` 通过共用接口获取人员分组依据，继续使用 `studio/analysis.py` 的 `split_people`，将明确的成员列表发送给所选后端。远程查询保留服务端权限检查。用各自的身份范围确定分组，不要求两个独立登记库产生相同的人员 ID。
+3. 在 `studio/app.py` 和 `frontend/main.ts` 接入人员、查重、发布、冻结、快照读取及备份恢复操作。区分实时记录与只读快照，明确显示版本与复查结果。备份恢复对本地目录执行，远程运维通过授权的服务端入口完成。
+4. 将 `Makefile` 的本地构建限定为 UI 和原生库，拆分本地测试与 TCP 集成测试。只有远程集成测试构建测试服务器。分别验证无服务端源码构建和有服务端的协议互通。
+5. Codec 复用现有载荷和解码接口。通过 Storage 的归档回读测试验证数值与稀疏区间，不向 Codec 引入科研对象或服务端依赖。
+
+#### 5.4 冻结流程与故障验证
+
+| 步骤 | 本地 | 远程 |
+| --- | --- | --- |
+| 选择成员 | Studio 通过 Python 绑定查询库内人员 | Server 核对身份查询权限并返回允许的数据 |
+| 生成分组 | Studio 按人员生成显式 `split` | 同一 Python 算法 |
+| 提交 | 本地适配器调用 Storage | TCP 或 HTTP 进入同一授权服务，再调用 Storage |
+| 冻结 | Storage 校验、复制、复查、发布 | 同一 Storage 操作，受服务端预算和取消信号约束 |
+| 读取 | 根据 `snapshot_id` 只读访问归档 | 服务端核对库与快照权限后读同一归档接口 |
+
+**故障验证。** 在复制结束、清单提交前中断进程。重开后按名称和版本查询，结果必须是完整可读的快照或不存在。若结果不存在，清理未引用的暂存副本后允许重试。若已提交，返回现有版本信息或版本冲突，禁止再次增加引用。任何路径都不能回退到实时 Study 冒充冻结数据。
+
+### 6. 实施顺序与交付条件
 
 | 阶段 | 牵头项目与工作 | 完成条件 |
 | --- | --- | --- |
@@ -123,7 +176,9 @@ Storage 区分文件来源摘要与规范化信号指纹，指纹携带算法版
 
 接口契约确定后即可并行准备绑定和测试样本。每组能力先通过 Storage 测试，再切换 Server 和 Studio 的调用。每类科研数据只保留一个权威写入入口。将 API 说明、样例和错误行为随对应实现一起交付。
 
-### 6. 端到端验收
+<a id="acceptance"></a>
+
+### 7. 端到端验收
 
 **本地验收**在没有 eeg-db 源码、二进制、账户和网络服务的环境执行。使用两个受试者的三条不同记录，其中一人有两条记录，另备一份重复文件和一条含缺口与真实零值的通道。
 
@@ -220,7 +275,44 @@ Keep version, split, pseudonym, fingerprint version, signal digest, channel defi
 - A standalone restore of one participating database needs a scoped identity map that excludes other databases' identities and shared secrets. Flag uncertain assignments for review. Restore the original instance ID for recovery. For a clone, assign a new ID and explicitly rebuild links.
 - Validate in a staging directory before opening restored data. Report the exact missing object, digest mismatch or incorrect registry association.
 
-### 5. Delivery sequence
+<a id="implementation"></a>
+
+### 5. Implementation guide by repository
+
+The file tables in [section 5](#changes) give exact repository-relative paths. Deliver one use case at a time, starting with Storage rules and tests, followed by both client paths.
+
+#### 5.1 Storage
+
+- Extend the public Store and metadata schema with persistent instance identity and registry mode. Keep standalone `Open(path)` and add an optional shared `OpenWithCatalog(path, catalog)`. Validate the registry identity when reopening. Test renames, replacement databases, mismatched registries and outages.
+- Extract the server's identity operations into a public people API and metadata implementation. Share registration, resolution and history rules across modes. Scope study links by database instance.
+- Extend the annotation transaction helpers with ownership, task, submission and publication rows. Inject failure after the initial revision write and verify that ownership, revision and task state roll back together.
+- Extract fingerprinting and window planning into Storage. Use a common read interface for live and frozen sources and expose read costs before executing. Compare fingerprints before and after flush and verify gaps, zeros and ordering.
+- Implement dataset operations across the public API, database coordinator and metadata transactions. Track staged copies, published references and active readers separately. Extend backup, integrity checks, deletion and collection to cover archived signals.
+- Extend native, C, Python and .NET bindings. Reuse structured metadata requests and typed sample buffers. Test errors, release behavior, 64-bit indices, channel zero, optional fields and revision numbers against common fixtures.
+
+#### 5.2 Server
+
+Bootstrap owns configuration, registry lifetime, leases and accounts. Storage owns research schema initialization, database IDs and archive handles. Keep database name management in `pkg/server/catalog.go`.
+
+Replace the research SQL in `internal/platform` with public Storage calls. Centralize identity, ownership, visibility, reviewer eligibility and publication authorization in application services. Preserve active account and writer checks in `assignments.go`. Keep resource limits, deadlines, cancellation, scheduling and audit in Server.
+
+HTTP and TCP handlers call the same services. Derive actor and scope from the authenticated session. Remove direct research SQL handles and archive objects from transports. Map Storage errors consistently to HTTP and TCP while preserving routes, field numbers and response semantics. Retire redundant platform implementations after parity tests pass.
+
+#### 5.3 Studio and Codec
+
+Define common research operations in the transport interface. Adapt Python Storage bindings and TCP messages to the same result model. Keep optional fields, integer widths and zeros intact.
+
+Route `Session.freeze` through the selected adapter. Keep `split_people` in Python and send explicit assignments. Respect remote identity permissions. Independent registries can assign different person IDs. Connect desktop controls for identity, duplicates, publication, freezing, snapshot reads and recovery. Show the snapshot version and check result separately from live studies. Restore local directories locally and authorize remote maintenance on the server.
+
+Separate UI and native builds from TCP integration targets. Test without a server checkout. Reuse existing Codec payloads and verify lossless archived reads through Storage.
+
+#### 5.4 Freeze and failure test
+
+Both paths resolve authorized people, assign splits in Studio and submit members to Storage. Remote requests first pass through authorization and budget checks. Storage verifies inputs, copies signals, rechecks sources and publishes the manifest. Reads by snapshot ID use the archive exclusively.
+
+Interrupt the process after copying but before manifest commit. Reopening must yield a complete readable version or no version. Reclaim unreferenced staged copies before retrying an absent version. An existing version must return its metadata or a conflict without incrementing references again. Never substitute live data for unavailable frozen data.
+
+### 6. Delivery sequence
 
 | Stage | Lead and scope | Exit criteria |
 | --- | --- | --- |
@@ -233,7 +325,7 @@ Keep version, split, pseudonym, fingerprint version, signal digest, channel defi
 
 Prepare fixtures and bindings once contracts are defined. Verify each capability in Storage before connecting callers. Maintain one authoritative write path for each record type. Ship API documentation, examples and error behavior with each capability.
 
-### 6. Acceptance scenarios
+### 7. Acceptance scenarios
 
 **Local test.** Use an environment without server sources, executables, accounts or network services. Prepare three distinct studies for two people, two belonging to the same person. Add a duplicate file and a sparse channel containing an actual zero.
 
