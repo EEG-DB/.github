@@ -165,6 +165,8 @@ Storage 区分文件来源摘要与规范化信号指纹，指纹携带算法版
 
 ### 6. 实施顺序与交付条件
 
+**P0 · 1 进度**　Storage Go 已提供 `Store.Identity()`、`Store.People()`、`OpenCatalog` 和 `OpenWithCatalog`。登记、跨库复核、撤销、离线重开与独立库备份恢复由 `people_test.go` 验证。共享库离线时可读 Study，人员操作返回 `ErrCatalogUnavailable`。元数据为版本 4，需新库。服务端 platform 和语言绑定尚未切换。用法见 [Storage 人员登记](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/PEOPLE.md)。
+
 | 阶段 | 牵头项目与工作 | 完成条件 |
 | --- | --- | --- |
 | P0 · 1 | Storage 定义 Store 接口、实例 ID、独立与共享身份登记、错误类型 | 无服务端依赖即可建库、登记、跨库复核、撤销和重新打开。共享登记不可用时行为明确 |
@@ -313,6 +315,8 @@ Both paths resolve authorized people, assign splits in Studio and submit members
 Interrupt the process after copying but before manifest commit. Reopening must yield a complete readable version or no version. Reclaim unreferenced staged copies before retrying an absent version. An existing version must return its metadata or a conflict without incrementing references again. Never substitute live data for unavailable frozen data.
 
 ### 6. Delivery sequence
+
+**P0 · 1 progress**　Storage Go exposes `Store.Identity()`, `Store.People()`, `OpenCatalog` and `OpenWithCatalog`. Tests in `people_test.go` cover cross-store review, undo, offline reopening and standalone backup recovery. With the catalog offline, study reads still work and identity calls return `ErrCatalogUnavailable`. Schema 4 requires a new database. Server platform and binding integration remain pending. See the [registry guide](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/PEOPLE.md).
 
 | Stage | Lead and scope | Exit criteria |
 | --- | --- | --- |
