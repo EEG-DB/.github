@@ -13,6 +13,8 @@ EEGDB stores, queries and annotates EEG and MEG recordings. Work locally or conn
 
 [系统架构 / Architecture](docs/architecture.md) · [操作指南 / Workflows](docs/roadmap.md) · [科研协作 / Collaboration](docs/platform.md) · [训练数据 / Training data](docs/ai-integration.md) · [性能测量 / Benchmarks](benchmarks/README.md) · [信号仿真 / Simulation](docs/simulation.md)
 
+[独立科研数据库架构规划 / Standalone research database plan](docs/storage-architecture-plan.md)
+
 ## 从哪里开始 / Getting started
 
 - 个人阅览或分析请先[构建 Studio](https://github.com/EEG-DB/eegdb-studio)，打开独占的本地库并导入记录。
