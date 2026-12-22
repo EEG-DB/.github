@@ -40,7 +40,7 @@ flowchart TD
 
 判断归属时先问三个问题。数据写入后必须始终成立的约束由 Storage 保证。谁能执行操作、谁能看到结果由 Server 决定。研究者可以选择的分析方法和分组策略由 Studio 实现。
 
-### 2. 已核实的实现与改动范围
+### 2. 改造前基线与改动范围
 
 | 入口 | 已有能力或限制 | 规划动作 |
 | --- | --- | --- |
@@ -165,7 +165,23 @@ Storage 区分文件来源摘要与规范化信号指纹，指纹携带算法版
 
 ### 6. 实施顺序与交付条件
 
-**P0 · 1 进度**　Storage Go 已提供 `Store.Identity()`、`Store.People()`、`OpenCatalog` 和 `OpenWithCatalog`。登记、跨库复核、撤销、离线重开与独立库备份恢复由 `people_test.go` 验证。共享库离线时可读 Study，人员操作返回 `ErrCatalogUnavailable`。元数据为版本 4，需新库。服务端 platform 和语言绑定尚未切换。用法见 [Storage 人员登记](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/PEOPLE.md)。
+<a id="results"></a>
+
+**实施结果**　P0 至 P2 的代码已接入 Storage、Server 和 Studio。元数据版本 5 需新建数据库，不提供旧格式迁移。参见 [Storage 操作](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/RESEARCH.md) 和 [Studio 测试](https://github.com/EEG-DB/eegdb-studio/blob/main/tests/test_flow.py)。
+
+- 共享冻结在提交前重新核对源数据和人员归属，短期占用登记库写事务。`TestCrashBeforePublication` 在复制后终止子进程，再验证清理与并发重试。
+- 单库独立恢复只按本库 Study ID 重建已确认的组，待复核项保持未关联。克隆更换实例 ID。默认无限期保留快照，只有文件持有者能在本地显式删除，网络协议不提供删除入口。
+- `backup-all` 固定数据库租约并协调 Catalog 副本，`restore-all` 只恢复到空根目录。账户、TLS、配置和外部冷存储另行处理。
+- 仅包含 Studio、Storage、Codec 源码的临时工作区通过 `make build test-local`。另行通过 TLS TCP、HTTP、桌面、C、Python 和 .NET 测试。未更改依赖锁定版本。
+
+**同机实测 / Local and loopback measurement**
+
+| 模式 / Mode | 写入含刷盘 (samples/s) | 冻结 (ms) | 8 窗中位数 (ms) | 客户端峰值 RSS (MiB) | 归档 (bytes) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 本地 / Embedded | 2,232,317 | 36.75 | 1.069 | 132.53 | 379,186 |
+| TLS TCP | 1,709,309 | 29.01 | 2.616 | 111.83 | 379,186 |
+
+[测试脚本](https://github.com/EEG-DB/eegdb-studio/blob/main/tests/bench_research.py) 分进程生成同一单通道 262,144 点 INT16 数据，每次写 16,384 点。每批 8 窗，每窗 1,024 点，预热一批后取 30 批中位数。写入与冻结各测一次，结果受缓存和调度影响。RSS 计入 Python 和本地原生库，TCP 行不含独立服务端进程。
 
 | 阶段 | 牵头项目与工作 | 完成条件 |
 | --- | --- | --- |
@@ -192,7 +208,7 @@ Storage 区分文件来源摘要与规范化信号指纹，指纹携带算法版
 
 **服务端验收**使用同一组数据，通过 HTTP、TCP 与本地 API 比较可见结果。增加跨库身份复核、禁用账户、越权访问、盲标隔离、并发冻结、超限查询与中断恢复测试。对照同一环境下的写入吞吐、窗口延迟、冻结耗时、峰值内存和归档体积，分别报告本地与网络结果。
 
-**实施前需定稿的细节**包括共享登记的并发协调方式、独立恢复的最小身份映射格式、快照删除权限和保留期限。建议默认显式删除，回收只处理无引用副本。若需保留已有数据库，先确定数据导入与恢复策略，再启用新布局。
+**原方案中的决策项（结果见第 6 节）**包括共享登记的并发协调方式、独立恢复的最小身份映射格式、快照删除权限和保留期限。建议默认显式删除，回收只处理无引用副本。若需保留已有数据库，先确定数据导入与恢复策略，再启用新布局。
 
 <a id="en"></a>
 
@@ -215,7 +231,7 @@ The [architecture diagram](#zh) shows both entry paths. Local Studio uses the Py
 
 Storage enforces conditions that must hold after every write. Server decides who can act and what they can see. Studio implements the researcher's choice of analysis and split strategy.
 
-### 2. Implementation scope
+### 2. Original baseline and implementation scope
 
 - Extend the existing Store and annotation APIs for people, publication, reviews, datasets and snapshots. Reuse local signals, events, quality marks, layers and revisions.
 - Separate server platform tables by data scope. Creating an annotation and registering ownership currently require two commits. Move related study records into one local transaction.
@@ -316,7 +332,7 @@ Interrupt the process after copying but before manifest commit. Reopening must y
 
 ### 6. Delivery sequence
 
-**P0 · 1 progress**　Storage Go exposes `Store.Identity()`, `Store.People()`, `OpenCatalog` and `OpenWithCatalog`. Tests in `people_test.go` cover cross-store review, undo, offline reopening and standalone backup recovery. With the catalog offline, study reads still work and identity calls return `ErrCatalogUnavailable`. Schema 4 requires a new database. Server platform and binding integration remain pending. See the [registry guide](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/PEOPLE.md).
+**Implementation status**　Storage schema 5 requires a fresh database. Both transports and all three bindings use the same research services. Studio builds without server sources. See [measurements and decisions](#results) for the single-run write and freeze results, median latency of 30 eight-window reads and peak client RSS. The TCP client measurement excludes the separate server process. Each run used 262,144 INT16 samples. Keep snapshots until explicit local deletion. Coordinated backups capture the shared registry and databases separately from accounts and TLS.
 
 | Stage | Lead and scope | Exit criteria |
 | --- | --- | --- |
@@ -341,4 +357,4 @@ Prepare fixtures and bindings once contracts are defined. Verify each capability
 
 **Server test.** Compare authorized results using the same data over HTTP, TCP and local calls. Exercise cross-database identity review, disabled accounts, denied operations, blinded visibility, concurrent publishing, query limits and interruption recovery. Measure write throughput, window latency, freeze duration, peak memory and archive size under matching conditions. Report local and network results separately.
 
-**Decisions before implementation.** Specify shared registry coordination, the minimum independent restore mapping, snapshot deletion permissions and retention. Prefer explicit deletion and reclaim only unreferenced copies. If existing databases must be retained, establish the import and recovery procedure before enabling a new layout.
+**Original decisions, resolved in section 6.** Specify shared registry coordination, the minimum independent restore mapping, snapshot deletion permissions and retention. Prefer explicit deletion and reclaim only unreferenced copies. If existing databases must be retained, establish the import and recovery procedure before enabling a new layout.

@@ -2,7 +2,7 @@
 
 训练程序在 EEGDB 外部运行。为了让不同实验使用相同输入，先按人员分组，再固定信号与标注版本。每次运行记录快照 ID、模型输入通道、时间范围、缺失值处理和预处理参数。
 
-1. [登记并复核人员](platform.md)，清理重复文件和重复波形。Studio 的 Python 接口 `Session.freeze` 使用 TCP 查询人员归属，需要全局管理员权限。它对去重后的人员排序，按最大余数法划分，默认权重 80/10/10。
+1. [登记并复核人员](platform.md)，清理重复文件和重复波形。Studio 的 Python 接口 `Session.freeze` 在本地直接查询人员归属，远程 TCP 查询需要全局管理员权限。它对去重后的人员排序，按最大余数法划分，默认权重 80/10/10。
 2. 自行构造请求时，每条 Study 指定 `train`、`validation` 或 `test`。同一个人始终在一组。服务端校验显式划分并存储快照。训练集拟合的归一化参数可复用于验证和测试。
 3. 清单保存每个成员的 `subject_id`、划分、通道、信号摘要和选定版本的标签。事件和质量标记不随清单冻结。需要这些信息的实验应独立固定输入。
 4. 训练前读取 `/datasets/{snapshotID}/check`。身份变更或交叉需复核。向 `POST /api/v1/databases/{databaseID}/windows` 提交下方 JSON，替换示例 ID。一个窗口内通道同频，每批最多 256 窗。
@@ -46,7 +46,7 @@ with EEGDBTCPClient("localhost", 8081, database="default",
 
 ## English
 
-Train outside EEGDB. Log the snapshot ID, channels, bounds, missing-value policy and preprocessing choices. Resolve people and duplicates before grouping. Studio’s Python `Session.freeze` needs privileged TCP identity lookups and assigns unique people by largest remainder with default weights 80/10/10.
+Train outside EEGDB. Log the snapshot ID, channels, bounds, missing-value policy and preprocessing choices. Resolve people and duplicates before grouping. Studio’s Python `Session.freeze` uses local registration or privileged TCP identity lookups and assigns unique people by largest remainder with default weights 80/10/10.
 
 Submit one explicit split per study, keeping each person in a single group. The server validates and freezes assignments. Fit normalization on training data. Each manifest member includes a scoped pseudonym, split, channels, signal fingerprint and selected published labels. Preserve any required acquisition events or quality records separately.
 
