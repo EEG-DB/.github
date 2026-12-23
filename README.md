@@ -1,5 +1,6 @@
 # EEGDB 文档 / Documentation
 
+当前架构中，Storage 是完整的本地数据仓库，eeg-db 提供网络、账户、权限和审计，Studio 负责导入、阅览、标注、盲标复核和数据集交付，Codec 只负责编码载荷。Study 导入状态、信号修订和标注修订关系由 Storage 持久化。
 EEGDB 用于保存、查询和标注 EEG/MEG 记录。研究者可以在本地打开数据库，也可以连接服务端，与团队共享记录、复核标注并冻结可复现的数据集。
 
 EEGDB stores, queries and annotates EEG and MEG recordings. Work locally or connect to a shared server for collaborative review and reproducible datasets.

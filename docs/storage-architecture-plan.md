@@ -107,7 +107,7 @@ Storage 区分文件来源摘要与规范化信号指纹，指纹携带算法版
 
 #### 4.4 备份与恢复
 
-- **独立库备份**覆盖身份登记及所需密钥、全部科研元数据、有效信号、冻结副本和引用。复用现有文件清单与校验能力，增加跨表、跨文件引用检查。备份介质按包含私人标注和身份材料的数据保护。
+- **独立库备份**覆盖身份登记及所需密钥、全部科研元数据、有效信号、冻结副本和引用。复用现有文件清单与校验能力，增加跨表、跨文件引用检查。备份介质按包含私人标注和身份材料的数据保护。独立库交接服务端采用重新导入原始记录和重新登记身份的流程。
 - **共享部署备份**由 Server 协调暂停相关写入，Storage 在同一一致性边界保存 Catalog 和关联库。账户与服务端配置另行备份。恢复后校验实例 ID、人员映射和快照引用。
 - **单库独立恢复**需使用限定在该库的人员映射，避免复制其他库的人员信息和共享密钥。无法确认的映射进入待复核状态。恢复原库保留实例身份，克隆为新库时分配新实例 ID 并显式重建关联。
 - 恢复先在隔离目录校验，再交付可打开的数据库。缺失副本、摘要不符或错误的 Catalog 关联应报告确切对象，不能静默发布不完整结果。
@@ -167,19 +167,29 @@ Storage 区分文件来源摘要与规范化信号指纹，指纹携带算法版
 
 <a id="results"></a>
 
-**实施结果**　P0 至 P2 的代码已接入 Storage、Server 和 Studio。元数据版本 5 需新建数据库，不提供旧格式迁移。参见 [Storage 操作](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/RESEARCH.md) 和 [Studio 测试](https://github.com/EEG-DB/eegdb-studio/blob/main/tests/test_flow.py)。
+**实施结果**　P0 至 P2 的代码已接入 Storage、Server 和 Studio。元数据版本 8 需新建数据库，不提供旧格式迁移。参见 [Storage 操作](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/RESEARCH.md) 和 [Studio 测试](https://github.com/EEG-DB/eegdb-studio/blob/main/tests/test_flow.py)。
 
 - 共享冻结在提交前重新核对源数据和人员归属，短期占用登记库写事务。`TestCrashBeforePublication` 在复制后终止子进程，再验证清理与并发重试。
 - 单库独立恢复只按本库 Study ID 重建已确认的组，待复核项保持未关联。克隆更换实例 ID。默认无限期保留快照，只有文件持有者能在本地显式删除，网络协议不提供删除入口。
-- `backup-all` 固定数据库租约并协调 Catalog 副本，`restore-all` 只恢复到空根目录。账户、TLS、配置和外部冷存储另行处理。
+- `backup-all` 固定数据库租约并协调 Catalog 副本，`restore-all` 只恢复到空根目录。账户、TLS、配置和外部冷存储另行处理。独立本地库不能直接改绑到服务端 Catalog。
 - 仅包含 Studio、Storage、Codec 源码的临时工作区通过 `make build test-local`。另行通过 TLS TCP、HTTP、桌面、C、Python 和 .NET 测试。未更改依赖锁定版本。
+
+**P0 · 2 至 P2 · 6 的补充验收**
+
+| 阶段 | 验证结果 |
+| --- | --- |
+| P0 · 2 | 直接保存与带操作人的修订争用同一基线，只有一方成功。已发布共识禁止改名、保存、恢复和删除。拒绝无法作为操作人提交的超长标注人 ID。 |
+| P0 · 3 | 复制完成后取消冻结或从另一库合并人员，均不发布清单。释放读者前保留最后一个副本。见 [冻结并发测试](https://github.com/EEG-DB/eegdb-storage/blob/main/internal/db/frozen_test.go)。 |
+| P1 · 4 | 读窗核对清单校验和与归档标识。引用表损坏时停止回收。共享库独立恢复前，确认每条活跃记录恰好出现在已确认分组或待复核列表中。 |
+| P1 · 5 | C、Python、.NET 顺序打开[同一测试库](https://github.com/EEG-DB/eegdb-storage/blob/main/bindings/python/tests/research_fixture.py)，核对两版标签、通道 0、未填和零置信度、64 位索引、缺口、错误分类和取消检查后的重试。[协议测试](https://github.com/EEG-DB/eeg-db/blob/main/tests/integration/tcpapi/research_test.go)核对同一份已发布共识的 Go、HTTP 和 TLS TCP 结果。 |
+| P2 · 6 | Studio 支持候选人复核、区分、合并、撤销及解绑。两种模式按字节比对五种样本类型，并验证解绑改变复查结果后原快照仍然可读。 |
 
 **同机实测 / Local and loopback measurement**
 
 | 模式 / Mode | 写入含刷盘 (samples/s) | 冻结 (ms) | 8 窗中位数 (ms) | 客户端峰值 RSS (MiB) | 归档 (bytes) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 本地 / Embedded | 2,232,317 | 36.75 | 1.069 | 132.53 | 379,186 |
-| TLS TCP | 1,709,309 | 29.01 | 2.616 | 111.83 | 379,186 |
+| 本地 / Embedded | 3,140,734 | 32.90 | 0.772 | 132.91 | 379,218 |
+| TLS TCP | 1,655,365 | 30.81 | 2.778 | 113.59 | 379,218 |
 
 [测试脚本](https://github.com/EEG-DB/eegdb-studio/blob/main/tests/bench_research.py) 分进程生成同一单通道 262,144 点 INT16 数据，每次写 16,384 点。每批 8 窗，每窗 1,024 点，预热一批后取 30 批中位数。写入与冻结各测一次，结果受缓存和调度影响。RSS 计入 Python 和本地原生库，TCP 行不含独立服务端进程。
 
@@ -213,6 +223,12 @@ Storage 区分文件来源摘要与规范化信号指纹，指纹携带算法版
 <a id="en"></a>
 
 ## English
+
+### Follow-up implementation notes
+
+Storage now owns a process-level data-directory lock and restricts newly created database directories and metadata files. Schema version 8 persists Study import status and signal revision bindings. Freeze rejects Studies that are still importing or have failed. Studio exposes blind review task creation, annotation submission, reviewer adjudication and consensus publication. TCP and HTTP person lookup for read-capable accounts returns only the state and a database-scoped pseudonym. Identity mutation and history remain administrator operations.
+
+Independent local libraries use a separate Catalog identity. The supported handoff path is to import the original recordings into the server through Studio, then establish server-side identity assignments. Annotation JSON can be exported and checked before importing. This path does not merge private identity mappings automatically.
 
 **A researcher with Studio, Storage and Codec should be able to import recordings, freeze datasets and restore them on one machine without running eeg-db.** Teams use the same data operations through a server that authenticates users, enforces permissions, controls resources and audits access.
 
@@ -312,7 +328,7 @@ The file tables in [section 5](#changes) give exact repository-relative paths. D
 
 Bootstrap owns configuration, registry lifetime, leases and accounts. Storage owns research schema initialization, database IDs and archive handles. Keep database name management in `pkg/server/catalog.go`.
 
-Replace the research SQL in `internal/platform` with public Storage calls. Centralize identity, ownership, visibility, reviewer eligibility and publication authorization in application services. Preserve active account and writer checks in `assignments.go`. Keep resource limits, deadlines, cancellation, scheduling and audit in Server.
+Server now calls public Storage research APIs. Centralize identity, ownership, visibility, reviewer eligibility and publication authorization in application services. Preserve active account and writer checks in the current assignment services. Keep resource limits, deadlines, cancellation, scheduling and audit in Server.
 
 HTTP and TCP handlers call the same services. Derive actor and scope from the authenticated session. Remove direct research SQL handles and archive objects from transports. Map Storage errors consistently to HTTP and TCP while preserving routes, field numbers and response semantics. Retire redundant platform implementations after parity tests pass.
 
@@ -332,7 +348,7 @@ Interrupt the process after copying but before manifest commit. Reopening must y
 
 ### 6. Delivery sequence
 
-**Implementation status**　Storage schema 5 requires a fresh database. Both transports and all three bindings use the same research services. Studio builds without server sources. See [measurements and decisions](#results) for the single-run write and freeze results, median latency of 30 eight-window reads and peak client RSS. The TCP client measurement excludes the separate server process. Each run used 262,144 INT16 samples. Keep snapshots until explicit local deletion. Coordinated backups capture the shared registry and databases separately from accounts and TLS.
+**Implementation status**　Storage schema 8 requires a fresh database. Storage locks each data directory, checks the manifest checksum and archive ID before returning frozen samples, persists import state and signal revision, and rejects stale annotation revisions during freeze. A missing reference prevents collection of published data. The C, Python and .NET tests reopen one database after source deletion. A separate test reads one published consensus via Go, HTTP and TLS TCP. Studio supports identity review and blind review in both modes. Studio builds without server sources. See [measurements and decisions](#results) for the single-run write and freeze results, median latency of 30 eight-window reads and peak client RSS. The TCP client measurement excludes the separate server process. Each run used 262,144 INT16 samples. Keep snapshots until explicit local deletion. A local library is handed to a server by re-importing recordings and re-registering identities. Catalog mappings are not merged automatically.
 
 | Stage | Lead and scope | Exit criteria |
 | --- | --- | --- |

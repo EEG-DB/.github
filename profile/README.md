@@ -6,6 +6,7 @@ EEGDB 用于保存、查询和标注 EEG/MEG 记录。研究者可以在本地�
 
 EEGDB stores, queries and annotates EEG and MEG recordings. Work locally or connect to a shared server for collaborative review and reproducible datasets.
 
+Storage is the complete local repository. `eeg-db` adds network access, accounts, permissions and audit. Studio handles import, review, annotation, blind review and dataset preparation. Codec remains a payload encoding library.
 [Studio](https://github.com/EEG-DB/eegdb-studio) · [启动服务端 / Start the server](https://github.com/EEG-DB/eeg-db#快速开始) · [文档中心 / Documentation](https://github.com/EEG-DB/.github/blob/main/README.md)
 
 | 项目 / Project | 主要职责 | Responsibilities |

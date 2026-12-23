@@ -7,7 +7,7 @@
 3. **盲标**。复核人指定至少两名其他写入者。收集阶段每人仅见自身提交。全员提交后复核人核对差异，提交理由和完整共识，再发布共识版本。任务外的公开内容仍可见。
 4. **冻结**。每个成员必须带明确的 `split`。需要标签时指定已发布的 `set_id` 和 `revision`。服务端检查身份、重复信号和跨组冲突。训练前重新检查快照。
 
-本地库文件可直接读出私人草稿。备份和目录访问需独立控制。停服后使用 `backup-all` 备份所有库和共享登记，另存账户、配置与 TLS。
+本地库文件可直接读出私人草稿。Storage 会锁定正在使用的数据目录，备份和目录访问仍需独立控制。独立本地库不能直接挂接到服务端 Catalog。交接时在 Studio 连接服务端并重新导入原始记录，再登记服务端人员归属。标注可导出 JSON 后按 Study ID 导入并复核时间范围。
 
 [人员 / People](https://github.com/EEG-DB/eeg-db/blob/main/docs/PEOPLE.md) · [查重 / Duplicates](https://github.com/EEG-DB/eeg-db/blob/main/docs/DUPLICATES.md) · [标注 / Annotations](https://github.com/EEG-DB/eeg-db/blob/main/docs/ANNOTATIONS.md) · [训练数据 / Training data](ai-integration.md)
 
@@ -20,4 +20,4 @@ Use separate accounts and grant access per database. Edit and compare sets in St
 3. A reviewer assigns at least two other writers. Participants see their own submissions during collection. After all submit, the reviewer compares results, records a reason and publishes consensus. Public material outside the task remains visible.
 4. Freeze members with explicit splits and optional exact published set revisions. The server checks identity, duplication and cross-split conflicts. Recheck the snapshot before training.
 
-Direct access to local files can reveal private drafts. Protect directories and backups. Run `backup-all` offline for databases and registry. Preserve accounts, configuration and TLS separately.
+Direct access to local files can reveal private drafts. Protect directories and backups. An independent local library uses its own Catalog identity. Import the original recordings into the server through Studio before registering server-side identities. Export annotation JSON only after checking the target Study and signal revision. Preserve accounts, configuration and TLS separately.
