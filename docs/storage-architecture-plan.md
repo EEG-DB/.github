@@ -1,4 +1,8 @@
-# EEGDB 科研数据库架构与代码改造方案 / Research database implementation plan
+# 历史方案存档 / Archived research database design
+
+> 本页保留当时的设计、实施和验收记录。了解当前项目请阅读[系统架构](architecture.md)、[Storage 数据模型](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/data-model.md)和[服务端指南](https://github.com/EEG-DB/eeg-db/blob/main/docs/README.md)。
+>
+> This archived plan includes historical paths and proposals. Start with the [current architecture](architecture.md).
 
 [中文方案](#zh) · [按文件实施](#changes) · [验收](#acceptance) · [English](#en) · [Implementation guide](#implementation)
 
@@ -44,9 +48,9 @@ flowchart TD
 
 | 入口 | 已有能力或限制 | 规划动作 |
 | --- | --- | --- |
-| [Storage 公共入口](https://github.com/EEG-DB/eegdb-storage/blob/main/storage.go) 与 [标注接口](https://github.com/EEG-DB/eegdb-storage/blob/main/annotations.go) | 可在本地读写信号、事件、质量标记、标注层和版本 | 保留这些实现，以 Store 统一组织科研数据操作，补齐人员、发布、审核、数据集和快照 |
-| [服务端 platform](https://github.com/EEG-DB/eeg-db/tree/main/internal/platform) | 人员、发布、任务和快照清单由服务端 SQLite 管理。标注创建与归属登记分两次提交 | 按数据范围分配表和事务。归属、初始版本和发布记录与同库标注共同管理 |
-| [数据集冻结](https://github.com/EEG-DB/eeg-db/blob/main/internal/platform/datasets.go) | 冻结依赖 `application.TCPServices`，信号副本位于服务器平台目录 | 从 Store 获取源记录，将归档、清单与引用管理放入 Storage |
+| [Storage 公共入口](https://github.com/EEG-DB/eegdb-storage/blob/main/pkg/storage/storage.go) 与 [标注接口](https://github.com/EEG-DB/eegdb-storage/blob/main/pkg/storage/annotations.go) | 可在本地读写信号、事件、质量标记、标注层和版本 | 保留这些实现，以 Store 统一组织科研数据操作，补齐人员、发布、审核、数据集和快照 |
+| [服务端 platform](https://github.com/EEG-DB/eeg-db/tree/be678bf28ebeb9eaeec055ae07a975f9b8161d3a/internal/platform) | 人员、发布、任务和快照清单由服务端 SQLite 管理。标注创建与归属登记分两次提交 | 按数据范围分配表和事务。归属、初始版本和发布记录与同库标注共同管理 |
+| [数据集冻结](https://github.com/EEG-DB/eeg-db/blob/be678bf28ebeb9eaeec055ae07a975f9b8161d3a/internal/platform/datasets.go) | 冻结依赖 `application.TCPServices`，信号副本位于服务器平台目录 | 从 Store 获取源记录，将归档、清单与引用管理放入 Storage |
 | [服务端应用层](https://github.com/EEG-DB/eeg-db/tree/main/internal/application) | 查重、查询边界、标定和批量读窗包含可复用的数据规则 | 统一指纹和读窗语义，保留服务端授权、预算和调度 |
 | [Studio 会话](https://github.com/EEG-DB/eegdb-studio/blob/main/studio/session.py) 与 [构建入口](https://github.com/EEG-DB/eegdb-studio/blob/main/Makefile) | 本地模式不能冻结数据集，默认构建包含服务端二进制 | 本地绑定支持完整流程，将服务端构建放入远程集成测试目标 |
 
@@ -122,11 +126,11 @@ Storage 区分文件来源摘要与规范化信号指纹，指纹携带算法版
 
 | 修改位置 | 具体改法 | 验证重点 |
 | --- | --- | --- |
-| `storage.go`、`internal/db/db.go`、`internal/meta/schema.go` | 保留独立入口 `Open(path)`。增加可选共享登记入口 `OpenWithCatalog(path, catalog)`。首次建库生成实例 ID，持久化登记模式和共享目录标识，重开时核对 | 目录重命名、同名新库、关联错误的 Catalog、共享目录离线 |
-| 新增 `people.go` 和 `internal/meta/people.go` | 从 Server 的 `internal/platform/people.go` 提取登记、查找、合并、区分、撤销和历史。独立与共享模式共用规则，按实例 ID 限定 Study 关联 | 同一签发方下重复登记幂等，纠错有历史，跨库查找受范围限制 |
-| `annotations.go`、`internal/db/annotations.go`、`internal/meta/annotations.go` | 复用现有层和版本模型，将归属、发布、任务和提交表纳入同库事务。由事务内部函数写入首版和归属，避免先提交再补偿删除 | 注入第二步写入失败，验证首版、归属和任务状态一起回滚 |
-| 新增 `duplicates.go`、`windows.go`，复用 `internal/db/coverage.go`、`span_query.go` | 提取现有指纹规范和窗口规划函数。实时数据与快照实现同一个只读接口，统一时间换算、稀疏区间和标定。读取前返回预算所需的样本数 | 同一记录刷盘前后指纹一致，返回顺序、缺口和零值一致 |
-| 新增 `datasets.go`、`internal/db/datasets.go`、`internal/meta/datasets.go` | 从 Server 提取成员检查、信号复制、清单发布和复查。冻结从 Store 获取源数据。单独管理临时副本、已发布引用和活动读者 | 复制中断、发布竞争、同人跨组、复用副本、源记录删除 |
+| `pkg/storage/storage.go`、`internal/db/db.go`、`internal/meta/schema.go` | 保留独立入口 `Open(path)`。增加可选共享登记入口 `OpenWithCatalog(path, catalog)`。首次建库生成实例 ID，持久化登记模式和共享目录标识，重开时核对 | 目录重命名、同名新库、关联错误的 Catalog、共享目录离线 |
+| 新增 `pkg/storage/people.go` 和 `internal/meta/people.go` | 从 Server 的 `internal/platform/people.go` 提取登记、查找、合并、区分、撤销和历史。独立与共享模式共用规则，按实例 ID 限定 Study 关联 | 同一签发方下重复登记幂等，纠错有历史，跨库查找受范围限制 |
+| `pkg/storage/annotations.go`、`internal/db/annotations.go`、`internal/meta/annotations.go` | 复用现有层和版本模型，将归属、发布、任务和提交表纳入同库事务。由事务内部函数写入首版和归属，避免先提交再补偿删除 | 注入第二步写入失败，验证首版、归属和任务状态一起回滚 |
+| `pkg/storage/windows.go`，复用 `internal/db/coverage.go`、`span_query.go` | 提取现有指纹规范和窗口规划函数。实时数据与快照实现同一个只读接口，统一时间换算、稀疏区间和标定。读取前返回预算所需的样本数 | 同一记录刷盘前后指纹一致，返回顺序、缺口和零值一致 |
+| 新增 `pkg/storage/datasets.go`、`internal/db/datasets.go`、`internal/meta/datasets.go` | 从 Server 提取成员检查、信号复制、清单发布和复查。冻结从 Store 获取源数据。单独管理临时副本、已发布引用和活动读者 | 复制中断、发布竞争、同人跨组、复用副本、源记录删除 |
 | `internal/db/backup.go`、`check.go`、`db_gc.go`、`internal/meta/deletion.go` | 将备份清单、引用校验和回收扩展到冻结信号及科研元数据。区分删除源记录与显式删除快照 | 备份恢复后可离线读取，损坏副本可定位，仍有引用的信号不被删除 |
 | `bindings/native/`、`bindings/c/`、`bindings/python/eegdb_storage/__init__.py`、`bindings/dotnet/Eegdb.Storage/Storage.cs` | 为每组操作补齐原生入口与封装。元数据复用标注绑定的请求模式，采样使用类型化缓冲区。统一错误分类、内存释放和句柄关闭 | 同一测试库顺序交给各绑定读取，比较 64 位索引、通道 0、可选字段和版本号 |
 

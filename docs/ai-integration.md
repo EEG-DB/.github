@@ -1,18 +1,24 @@
-# 训练数据与窗口读取 / Training data and window reads
+# 让两次训练使用相同输入 / Reproducible training data
 
-训练程序在 EEGDB 外部运行。为了让不同实验使用相同输入，先按人员分组，再固定信号与标注版本。每次运行记录快照 ID、模型输入通道、时间范围、缺失值处理和预处理参数。
+一次实验至少需要固定三组信息。先用[本地 Python 示例](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/RESEARCH.md)练习冻结和读窗，或用下面的 Studio 示例连接团队数据库。
 
-1. [登记并复核人员](platform.md)，清理重复文件和重复波形。Studio 的 Python 接口 `Session.freeze` 在本地直接查询人员归属，远程 TCP 查询允许读写用户读取数据库范围的匿名化归属结果，身份变更仍需要管理员权限。它对去重后的人员排序，按最大余数法划分，默认权重 80/10/10。
-2. 自行构造请求时，每条 Study 指定 `train`、`validation` 或 `test`。同一个人始终在一组。服务端校验显式划分并存储快照。训练集拟合的归一化参数可复用于验证和测试。
-3. 清单保存每个成员的 `subject_id`、划分、通道、信号摘要和选定版本的标签。事件和质量标记不随清单冻结。需要这些信息的实验应独立固定输入。
-4. 训练前读取 `/datasets/{snapshotID}/check`。身份变更或交叉需复核。向 `POST /api/v1/databases/{databaseID}/windows` 提交下方 JSON，替换示例 ID。一个窗口内通道同频，每批最多 256 窗。
-5. 按 `spans` 将紧凑样本放回原始位置，显式生成有效掩码。比如 `[0,2)` 与 `[3,4)` 只有三个值，位置 2 缺失。滤波和分段不得跨越缺口。
+| 记录什么 | 用途 |
+| --- | --- |
+| 数据库、数据集名称、版本、`snapshot_id` | 找到同一份冻结输入 |
+| 成员、按人划分的集合、选定的 `set_id` 和 `revision` | 复查受试者交叉和标签版本 |
+| 通道、单位、时间边界、缺失掩码及预处理参数 | 复现实验实际送入模型的数组 |
+
+## 保持同一个人的所有记录在一组 / Split by person
+
+先[核验人员并检查重复记录](collaboration.md)。Studio 的 `Session.freeze` 查询本次成员的归属，按 `SHA-256(seed/person_id)` 排序去重后的人员，用最大余数法分配，默认权重为 80/10/10。人数少时某个集合可能为空，增减成员也可能改变划分。保留最终清单。
+
+远程模式下本库读取权限即可查询受限归属，发布需要写权限，登记变更需要全局管理员。自建客户端要为每条记录提供 `train`、`validation` 或 `test`。Storage 检查分组、导入状态和所选标签版本。快照不包含完整采集事件或质量记录，依赖这些信息时另行固定。
 
 ## Studio Python
 
-以下示例在 Studio 的 Python 环境中运行。服务端需已启动，`default` 库中的两条记录已关联到不同人员且信号有效、互不重复。用实际 Study ID 替换 `s1` 和 `s2`。执行会发布一个名为 `sleep`、版本为 `v1` 的快照。示例权重使两个人分别进入训练集与测试集。
+在 [Studio 本地构建](https://github.com/EEG-DB/eegdb-studio#本地构建和测试)完成后，将示例保存为 Studio 仓库根目录的 `freeze_demo.py`，从该目录执行 `. ./env.sh`，再运行 `"$PY" freeze_demo.py`。服务端需已启动，`default` 库中的两条记录已关联到不同人员且信号有效、互不重复。用实际 Study ID 替换 `s1` 和 `s2`。远端部署需替换主机和端口，必要时向 `EEGDBTCPClient` 提供 `ca_file`。执行会发布一个名为 `sleep`、版本为 `v1` 的快照。示例权重使两个人分别进入训练集与测试集。
 
-Run in the Studio Python environment against a running server. Replace `s1` and `s2` with two distinct, nonempty studies in `default` linked to different verified people. This publishes a `sleep` snapshot named `v1`. The example assigns one person each to train and test.
+Run `. ./env.sh` from the built Studio checkout, then `"$PY" freeze_demo.py` with the script below. Replace `s1` and `s2` with two distinct, nonempty studies in `default` linked to different verified people. This publishes a `sleep` snapshot named `v1`. The example assigns one person each to train and test.
 
 ```python
 from getpass import getpass
@@ -30,7 +36,9 @@ with EEGDBTCPClient("localhost", 8081, database="default",
         print(member.study_id, member.split)
 ```
 
-## HTTP 窗口请求 / HTTP window request
+## 训练前复查 / Check before training
+
+为 HTTP 示例启用 HTTPS，取得有读取权限的 Bearer 令牌。先调用 `GET /api/v1/databases/{databaseID}/datasets/{snapshotID}/check`。若 `clear` 为假，先核对未解决的人员、跨组交叉或归属变化。以下 JSON 发往 `POST /api/v1/databases/{databaseID}/windows`，换成清单中的真实 ID 和已存在的通道。
 
 ```json
 {
@@ -42,12 +50,8 @@ with EEGDBTCPClient("localhost", 8081, database="default",
 }
 ```
 
-[冻结 / Freeze](https://github.com/EEG-DB/eeg-db/blob/main/docs/DATASETS.md) · [窗口 / Windows](https://github.com/EEG-DB/eeg-db/blob/main/docs/windows.md)
+每窗选择同采样率的通道，按 `spans` 把紧凑值放回原位置。例如 `[0,2)` 和 `[3,4)` 对应三个值，位置 2 缺失。使用有效掩码，避免跨缺口滤波。只用训练集拟合归一化参数，再应用于验证与测试集。
 
-## English
+Train outside EEGDB. Keep one split per person and publish explicit assignments. Recheck the frozen cohort before reuse. Save channels, units, timing, masks and preprocessing settings with the snapshot ID. Preserve any required acquisition events or quality records separately.
 
-Train outside EEGDB. Log the snapshot ID, channels, bounds, missing-value policy and preprocessing choices. Resolve people and duplicates before grouping. Studio’s Python `Session.freeze` uses local registration or privileged TCP identity lookups and assigns unique people by largest remainder with default weights 80/10/10.
-
-Submit one explicit split per study, keeping each person in a single group. The server validates and freezes assignments. Fit normalization on training data. Each manifest member includes a scoped pseudonym, split, channels, signal fingerprint and selected published labels. Preserve any required acquisition events or quality records separately.
-
-Check assignments before a run. Replace IDs in the JSON and POST to the windows endpoint. Each of up to 256 windows requires same-rate channels. Scatter packed values by spans and create a validity mask. Spans [0,2) and [3,4) represent three samples and a gap at index 2. Process continuous segments independently.
+[快照内容 / Snapshot](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/research/datasets.md) · [冻结接口 / Freeze](https://github.com/EEG-DB/eeg-db/blob/main/docs/api/datasets.md) · [窗口 / Windows](https://github.com/EEG-DB/eeg-db/blob/main/docs/api/windows.md)

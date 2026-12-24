@@ -8,7 +8,7 @@
 
 [嵌入式结果](storage.md)只覆盖本地存储路径。本页给出测量方法，不提供网络吞吐数值。
 
-[HTTP API](https://github.com/EEG-DB/eeg-db/blob/main/docs/API.md) · [TCP](https://github.com/EEG-DB/eeg-db/blob/main/docs/TCP_PROTOBUF_V1.md) · [日志 / Logs](https://github.com/EEG-DB/eeg-db/blob/main/docs/OBSERVABILITY.zh-CN.md)
+[HTTP API](https://github.com/EEG-DB/eeg-db/blob/main/docs/API.md) · [TCP](https://github.com/EEG-DB/eeg-db/blob/main/docs/TCP_PROTOBUF_V1.md) · [日志 / Logs](https://github.com/EEG-DB/eeg-db/blob/main/docs/operations/observability.md)
 
 ## English
 

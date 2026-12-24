@@ -1,25 +1,28 @@
 # EEGDB 文档 / Documentation
 
-当前架构中，Storage 是完整的本地数据仓库，eeg-db 提供网络、账户、权限和审计，Studio 负责导入、阅览、标注、盲标复核和数据集交付，Codec 只负责编码载荷。Study 导入状态、信号修订和标注修订关系由 Storage 持久化。
-EEGDB 用于保存、查询和标注 EEG/MEG 记录。研究者可以在本地打开数据库，也可以连接服务端，与团队共享记录、复核标注并冻结可复现的数据集。
+EEGDB 将一次 EEG 或 MEG 记录保存为一条 Study。可以从任意通道读出指定时段，单独保存采集事件和研究标注，再把一组记录及选定的标签版本冻结为数据集。
 
-EEGDB stores, queries and annotates EEG and MEG recordings. Work locally or connect to a shared server for collaborative review and reproducible datasets.
+An EEGDB study holds one recording. Read time ranges, preserve gaps, keep labels separate from acquisition events and freeze versioned datasets for repeatable analysis.
 
-| 项目 / Project | 主要职责 | Responsibilities |
+## 选择起点 / Start with a task
+
+| 目标 / Goal | 从这里开始 / Start here | 完成标志 / Check |
 | --- | --- | --- |
-| [EEGDB Studio](https://github.com/EEG-DB/eegdb-studio) | macOS 阅览、文件交换、标注、频谱、ERP、质检与分组 | Desktop review, file I/O, annotations, spectra, ERPs, quality checks and splits |
-| [eeg-db](https://github.com/EEG-DB/eeg-db) | 数据库服务、账户权限、人员登记、盲标、快照和窗口查询 | Database service, access control, identity review, blinded tasks, snapshots and windows |
-| [eegdb-storage](https://github.com/EEG-DB/eegdb-storage) | 本地持久化、覆盖区间、事件与标注版本 | Embedded persistence, signal spans, events and revisions |
-| [eegdb-codec](https://github.com/EEG-DB/eegdb-codec) | 样本与事件编解码、范围读取、C 解码接口 | Sample and event coding, range decoding and a C decoder |
+| 查看第一条记录 / View a recording | [Studio 入门](docs/getting-started.md) | 能重新打开 Study 并查看同一段波形 |
+| 在程序里使用 EEGDB / Embed | [Go 写入示例](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/quickstart.md) 或 [Python 科研示例](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/RESEARCH.md) | 关闭重开后读回样本，或按快照读窗 |
+| 建立团队数据库 / Share | [启动服务](https://github.com/EEG-DB/eeg-db#快速开始) → [按库授权](https://github.com/EEG-DB/eeg-db/blob/main/docs/operations/access.md) | 成员能使用独立账户访问指定库 |
+| 发布复核结果 / Review | [协作与共识](docs/collaboration.md) | 得到已发布的标注集 ID 与修订号 |
+| 准备训练输入 / Train | [分组、冻结和读取窗口](docs/ai-integration.md) | 能用相同快照 ID 重复读取输入 |
 
-[系统架构 / Architecture](docs/architecture.md) · [操作指南 / Workflows](docs/roadmap.md) · [科研协作 / Collaboration](docs/platform.md) · [训练数据 / Training data](docs/ai-integration.md) · [性能测量 / Benchmarks](benchmarks/README.md) · [信号仿真 / Simulation](docs/simulation.md)
+## 按组件查阅 / References
 
-## 从哪里开始 / Getting started
+- [系统架构](docs/architecture.md)说明本地与共享两条访问路径。[本地库交接](docs/getting-started.md#handoff)说明如何迁移研究工作。
+- [Studio](https://github.com/EEG-DB/eegdb-studio) 负责文件交换、阅览、分析、标注交互和人员分组。[模拟记录](docs/simulation.md)可用于练习导入。
+- [Server](https://github.com/EEG-DB/eeg-db/blob/main/docs/README.md) 提供网络、多库、账户、权限、请求限制和审计。接入时选择 [TCP](https://github.com/EEG-DB/eeg-db/blob/main/docs/TCP_PROTOBUF_V1.md) 或 [HTTP](https://github.com/EEG-DB/eeg-db/blob/main/docs/API.md)。
+- [Storage](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/README.md) 提供嵌入式数据库，管理信号、事件、标注、人员归属、复核、快照和备份。
+- [Codec](https://github.com/EEG-DB/eegdb-codec) 提供样本与事件的编码、解码和载荷格式。
 
-- 个人阅览或分析请先[构建 Studio](https://github.com/EEG-DB/eegdb-studio)，打开独占的本地库并导入记录。
-- 团队共享请先[启动服务端](https://github.com/EEG-DB/eeg-db#快速开始)，在 Studio 连接 TLS TCP 8081。使用 [HTTP API](https://github.com/EEG-DB/eeg-db/blob/main/docs/API.md) 时启用 HTTPS 8080。
-- For individual review, build Studio, open a local database exclusively and import a recording.
-- For collaboration, start the server and connect Studio on TLS TCP port 8081. Enable HTTPS on port 8080 for HTTP integrations.
+[已有基准资料 / Benchmarks](benchmarks/README.md)
 
 各组件的使用和分发条件见对应仓库的许可文件。研究合作与商业授权请访问 [eegdb.net](https://eegdb.net)。
 
