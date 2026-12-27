@@ -19,7 +19,7 @@ An EEGDB study holds one recording. Read time ranges, preserve gaps, keep labels
 - [系统架构](docs/architecture.md)说明本地与共享两条访问路径。[本地库交接](docs/getting-started.md#handoff)说明如何迁移研究工作。
 - [Studio](https://github.com/EEG-DB/eegdb-studio) 负责文件交换、阅览、分析、标注交互和人员分组。[模拟记录](docs/simulation.md)可用于练习导入。
 - [Server](https://github.com/EEG-DB/eeg-db/blob/main/docs/README.md) 提供网络、多库、账户、权限、请求限制和审计。接入时选择 [TCP](https://github.com/EEG-DB/eeg-db/blob/main/docs/TCP_PROTOBUF_V1.md) 或 [HTTP](https://github.com/EEG-DB/eeg-db/blob/main/docs/API.md)。
-- [Storage](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/zh-CN/README.md) 提供嵌入式数据库，管理信号、事件、标注、人员归属、复核、快照和备份。
+- [Storage](https://github.com/EEG-DB/eegdb-storage/blob/main/README.md) 提供嵌入式数据库，管理信号、事件、标注、人员归属、复核、快照和备份。
 - [Codec](https://github.com/EEG-DB/eegdb-codec) 提供样本与事件的编码、解码和载荷格式。
 
 [已有基准资料 / Benchmarks](benchmarks/README.md)
