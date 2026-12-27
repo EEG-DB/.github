@@ -23,4 +23,4 @@
 
 Give each participant a separate account. Agree on labels and timing, inspect pre-existing public information and collect independent submissions. The reviewer publishes a reasoned consensus after all participants submit. Record the set ID and revision for the dataset owner.
 
-[复核规则 / Review rules](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/research/reviews.md) · [远程接口 / Requests](https://github.com/EEG-DB/eeg-db/blob/main/docs/api/annotations.md) · [准备训练数据 / Training](ai-integration.md)
+[复核规则 / Review rules](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/zh-CN/research/reviews.md) · [远程接口 / Requests](https://github.com/EEG-DB/eeg-db/blob/main/docs/api/annotations.md) · [准备训练数据 / Training](ai-integration.md)

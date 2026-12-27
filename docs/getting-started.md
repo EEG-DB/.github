@@ -22,7 +22,7 @@
 
 ## 无需桌面应用 / Programmatic use
 
-从 [Storage 的 Go 示例](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/quickstart.md)创建临时数据库，或[用 Python 冻结两条合成记录](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/RESEARCH.md)。已有服务器时可以直接执行 [HTTPS 写入与查询](https://github.com/EEG-DB/eeg-db/blob/main/docs/API.md)。
+从 [Storage 的 Go 示例](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/zh-CN/get-started/go.md)创建临时数据库，或[用 Python 冻结两条合成记录](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/zh-CN/tutorials/research-workflow.md)。已有服务器时可以直接执行 [HTTPS 写入与查询](https://github.com/EEG-DB/eeg-db/blob/main/docs/API.md)。
 
 Build Studio on macOS and open a private directory, or connect to a server with an individual account. Preview channels and identifiers before import, then reopen the study and check a saved label. To hand a standalone collection to a team, reimport sources, register people again and verify imported annotation JSON against the new studies.
 

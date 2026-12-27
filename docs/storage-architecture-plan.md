@@ -1,6 +1,6 @@
 # 历史方案存档 / Archived research database design
 
-> 本页保留当时的设计、实施和验收记录。了解当前项目请阅读[系统架构](architecture.md)、[Storage 数据模型](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/data-model.md)和[服务端指南](https://github.com/EEG-DB/eeg-db/blob/main/docs/README.md)。
+> 本页保留当时的设计、实施和验收记录。了解当前项目请阅读[系统架构](architecture.md)、[Storage 数据模型](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/zh-CN/concepts/data-model.md)和[服务端指南](https://github.com/EEG-DB/eeg-db/blob/main/docs/README.md)。
 >
 > This archived plan includes historical paths and proposals. Start with the [current architecture](architecture.md).
 
@@ -171,7 +171,7 @@ Storage 区分文件来源摘要与规范化信号指纹，指纹携带算法版
 
 <a id="results"></a>
 
-**实施结果**　P0 至 P2 的代码已接入 Storage、Server 和 Studio。元数据版本 8 需新建数据库，不提供旧格式迁移。参见 [Storage 操作](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/RESEARCH.md) 和 [Studio 测试](https://github.com/EEG-DB/eegdb-studio/blob/main/tests/test_flow.py)。
+**实施结果**　P0 至 P2 的代码已接入 Storage、Server 和 Studio。元数据版本 8 需新建数据库，不提供旧格式迁移。参见 [Storage 操作](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/zh-CN/tutorials/research-workflow.md) 和 [Studio 测试](https://github.com/EEG-DB/eegdb-studio/blob/main/tests/test_flow.py)。
 
 - 共享冻结在提交前重新核对源数据和人员归属，短期占用登记库写事务。`TestCrashBeforePublication` 在复制后终止子进程，再验证清理与并发重试。
 - 单库独立恢复只按本库 Study ID 重建已确认的组，待复核项保持未关联。克隆更换实例 ID。默认无限期保留快照，只有文件持有者能在本地显式删除，网络协议不提供删除入口。

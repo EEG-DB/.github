@@ -79,7 +79,7 @@ python3 scripts/benchmark.py \
   --output /tmp/storage-auto
 ```
 
-See the [Storage Benchmark Guide](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/BENCHMARK.md) for benchmark configuration, workload definitions, and measurement methodology.
+See the [Storage Benchmark Guide](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/en/benchmarks/README.md) for benchmark configuration, workload definitions, and measurement methodology.
 
 ## English
 

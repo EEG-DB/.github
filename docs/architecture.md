@@ -22,12 +22,12 @@ flowchart TD
 | 如何控制访问 | 操作系统文件权限及应用提供的操作人 | 服务端认证、按库授权与审计 |
 | 受试者跨记录关联 | 独立登记 | 共享 Catalog，按库实例限定关联 |
 | 如何读取信号 | Go、C、Python 或 .NET 绑定 | TLS TCP 或可选的 HTTPS |
-| 如何保护数据 | [独立库备份](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/operations/backup.md) | [协调多库备份](https://github.com/EEG-DB/eeg-db/blob/main/docs/operations/backup.md)，另存账户与配置 |
+| 如何保护数据 | [独立库备份](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/zh-CN/manage/backup-restore.md) | [协调多库备份](https://github.com/EEG-DB/eeg-db/blob/main/docs/operations/backup.md)，另存账户与配置 |
 
 ## 从信号到数据集 / Data flow
 
-1. Studio 解析文件并写入通道、采样和事件。应用也可以通过 [Storage API](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/README.md) 写入。远程请求由 [Server](https://github.com/EEG-DB/eeg-db/blob/main/docs/ARCHITECTURE.md) 检查身份、库权限和资源预算。
-2. Storage 保存[记录、通道和采集时间](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/data-model.md)，管理信号的写入、查询和恢复。Codec 处理压缩载荷。读取结果带有实际覆盖区间。
+1. Studio 解析文件并写入通道、采样和事件。应用也可以通过 [Storage API](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/zh-CN/README.md) 写入。远程请求由 [Server](https://github.com/EEG-DB/eeg-db/blob/main/docs/ARCHITECTURE.md) 检查身份、库权限和资源预算。
+2. Storage 保存[记录、通道和采集时间](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/zh-CN/concepts/data-model.md)，管理信号的写入、查询和恢复。Codec 处理压缩载荷。读取结果带有实际覆盖区间。
 3. Studio 按有效区间显示和分析波形。判读者保存各自的结果集，Storage 保留修订与信号版本的关系。
 4. 调用方按人分组，Storage 验证成员和版本并固定信号与标签。训练程序带快照 ID 读取窗口，自行记录预处理参数。
 

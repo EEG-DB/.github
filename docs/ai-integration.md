@@ -1,6 +1,6 @@
 # 让两次训练使用相同输入 / Reproducible training data
 
-一次实验至少需要固定三组信息。先用[本地 Python 示例](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/RESEARCH.md)练习冻结和读窗，或用下面的 Studio 示例连接团队数据库。
+一次实验至少需要固定三组信息。先用[本地 Python 示例](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/zh-CN/tutorials/research-workflow.md)练习冻结和读窗，或用下面的 Studio 示例连接团队数据库。
 
 | 记录什么 | 用途 |
 | --- | --- |
@@ -54,4 +54,4 @@ with EEGDBTCPClient("localhost", 8081, database="default",
 
 Train outside EEGDB. Keep one split per person and publish explicit assignments. Recheck the frozen cohort before reuse. Save channels, units, timing, masks and preprocessing settings with the snapshot ID. Preserve any required acquisition events or quality records separately.
 
-[快照内容 / Snapshot](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/research/datasets.md) · [冻结接口 / Freeze](https://github.com/EEG-DB/eeg-db/blob/main/docs/api/datasets.md) · [窗口 / Windows](https://github.com/EEG-DB/eeg-db/blob/main/docs/api/windows.md)
+[快照内容 / Snapshot](https://github.com/EEG-DB/eegdb-storage/blob/main/docs/zh-CN/research/datasets.md) · [冻结接口 / Freeze](https://github.com/EEG-DB/eeg-db/blob/main/docs/api/datasets.md) · [窗口 / Windows](https://github.com/EEG-DB/eeg-db/blob/main/docs/api/windows.md)
