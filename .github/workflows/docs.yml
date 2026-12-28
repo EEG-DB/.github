@@ -1,0 +1,27 @@
+name: Documentation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: portal
+          persist-credentials: false
+      - name: Check portal pages and examples for syntax
+        run: python3 portal/scripts/check_docs.py
+      - name: Fetch linked component documentation
+        run: |
+          for project in eeg-db eegdb-storage eegdb-codec eegdb-studio eeg-simulator; do
+            git clone --depth 1 --branch main "https://github.com/EEG-DB/$project.git"
+          done
+      - name: Check cross-repository paths and anchors
+        run: python3 portal/scripts/check_docs.py --strict
